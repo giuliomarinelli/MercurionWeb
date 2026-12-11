@@ -8,7 +8,7 @@ da un normale terminale, senza agenti AI. I tre strumenti sono distinti:
 | Esigenza | Strumento | Cosa cambia |
 | --- | --- | --- |
 | Generare gli scope del proprio amministratore | `admin:scopes` | Scrive un JSON cifrato locale; nessuna connessione DB |
-| Dopo reboot, ripristinare file volatili | `restore_preview_secrets.py` | Ripristina server, app e token Cloudflare mancanti su `/run`; non avvia servizi |
+| Dopo reboot, ripristinare file volatili | `restore_preview_secrets.py` | Ripristina su `/run` i file dei server e delle app, il token Cloudflare e la licenza di build Angular se configurata |
 | Consegnare nuove immagini applicative | `preview_application_rollout.py` | Aggiorna solo le app selezionate; conserva immagini e override per rollback |
 
 **Validazione attuale:** typecheck Nest e test locali di cifratura reale passati.
@@ -36,6 +36,7 @@ con i propri percorsi prima di usarlo. Si può copiarlo e passare la copia con
 | Password/chiavi stabili e provider | File privato Windows `C:/Users/giuli/.mercurion/preview/configuration.json`, già compilato dall'operatore |
 | Chiave usata per cifrare gli scope | `applicationSecrets.APP_AES_SECRET` nello stesso file privato |
 | Token Cloudflare ruotato | File privato locale scelto e predisposto dall'operatore; solo token, senza comando Docker o virgolette |
+| Licenza PrimeUI per il frontend Angular | Documento di licenza PrimeUI dell'operatore. Copiare la chiave nella proprietà `angularBuildSecrets.PRIMEUI_LICENSE_KEY` del file privato Windows e nel repository secret omonimo di GitHub Actions per compilare l'immagine staging |
 | Utenti DB, host, porte, variabili applicative non segrete | Generatore esistente `preview_credentials.application_document`: usa il **file tracciato** `MercurionWebNode/env/.env.example` e gli override preview espliciti nella funzione |
 | IP proxy fidato per le app | IP attuale di Nginx su `edgeNetwork`, letto con Docker nella fase applicativa |
 | Lista dei privilegi amministrativi | `ScopeService.adminScopes`, inclusa la lista locale aggiunta dall'operatore |
@@ -127,6 +128,12 @@ Le fasi leggibili sono:
    dal container Nginx, master Meili e password admin PG esclusi dal payload app.
 4. Cloudflare: token trasferito in inbox privata su `/run`, poi spostato al file
    `/run/mercurion-cloudflared/token`, UID/GID 65532 e permessi 0400.
+5. Se `angularBuildSecrets.PRIMEUI_LICENSE_KEY` è valorizzata, il ricevitore
+   deposita la licenza in `/run/mercurion-preview-build/primeui-license`,
+   proprietario `root:root` e permessi `0400`. L'esito pubblico `primeUiLicense`
+   indica `restored`, `already-active` oppure `unconfigured`. I profili
+   precedenti, privi di `angularBuildSecrets`, conservano il ripristino degli
+   altri servizi. I payload Nest, Tox21 e dei server restano dedicati ai rispettivi servizi.
 
 I segreti viaggiano su stdin e non negli argomenti del processo SSH. La password
 sudo usa una sessione interattiva separata, mai lo stdin del payload. SSH chiede
@@ -147,6 +154,22 @@ il vecchio profilo PostgreSQL e non modifica l'HNSW.
 ## 4. Delivery e rollout delle sole applicazioni
 
 ### Cosa deve già esistere
+
+L'immagine Angular di staging viene compilata nel job GitHub Actions
+`Container angular-staging`. Quando è configurato, il repository secret
+`PRIMEUI_LICENSE_KEY` alimenta il secret BuildKit `primeui_license`. La VM
+riceve l'immagine già compilata e Nginx serve il JavaScript al browser.
+La licenza client PrimeUI inclusa nel bundle è quindi leggibile dal browser.
+Per rinnovarla nel frontend occorre aggiornare il secret GitHub, compilare la
+nuova immagine e consegnarla con il rollout.
+
+Il file in tmpfs è disponibile anche per una compilazione manuale autorizzata
+su una macchina con questo checkout e accesso root al file. Nel normale comando
+`docker buildx build` per il Dockerfile `MercurionWebNg/Dockerfile`, aggiungere
+`--target staging --secret id=primeui_license,src=/run/mercurion-preview-build/primeui-license`.
+Al rinnovo usare anche `--no-cache-filter build-staging` per ricompilare lo stage
+Angular con la nuova licenza. Il ripristino del file da solo lascia in uso il
+bundle precedentemente consegnato.
 
 Servono i normali export verificati degli artefatti con `component.json`,
 `image.tar`, SBOM, report vulnerabilità, policy, load log e runtime audit.
@@ -171,8 +194,8 @@ python -B scripts/infrastructure/preview_application_rollout.py prepare --profil
 python -B scripts/infrastructure/preview_application_rollout.py plan --bundle CARTELLA_NUOVA_DEL_BUNDLE
 ```
 
-Per un fix solo Nest, omettere `--web-ng` e `--tox21`. Il bundle è pubblico: non
-contiene file privati o nuovi segreti. `plan` non accede alla VM. Leggere
+Per un fix solo Nest, omettere `--web-ng` e `--tox21`. Il bundle contiene le
+immagini applicative e i metadati di consegna. `plan` non accede alla VM. Leggere
 `profile.json` e `rollout.json`: il piano elenca esattamente gli aggiornamenti.
 
 ### Rollout esplicito

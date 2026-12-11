@@ -1,8 +1,12 @@
 """Owner tooling tests: synthetic credentials, fake SSH/Docker, no live VM access."""
 import io
 import json
+import os
 from contextlib import redirect_stdout
 from pathlib import Path
+import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,6 +16,7 @@ import preview_application_rollout as rollout
 import test_preview_credentials as fixtures
 
 EXAMPLE = Path(__file__).with_name('preview-operations.example.json')
+FILE_RECEIVER = secrets.FILE_RECEIVER_PATH.read_text(encoding='utf-8')
 
 
 class RestoreTests(unittest.TestCase):
@@ -25,10 +30,15 @@ class RestoreTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     secrets.profile(path)
 
-    def run_restore(self, folder, active):
+    def run_restore(self, folder, active, with_license=True):
         config = Path(folder)/'configuration.json'
         token = Path(folder)/'token'
         configuration = fixtures.PreviewCredentialTests().configuration()
+        license_key = 'synthetic-primeui-license'
+        if with_license:
+            configuration['angularBuildSecrets'] = {'PRIMEUI_LICENSE_KEY': license_key}
+        else:
+            configuration.pop('angularBuildSecrets', None)
         configuration['applicationSecrets']['JWT_RS256_PUBLIC_KEY'] = '-----BEGIN PUBLIC KEY-----\nsynthetic\n-----END PUBLIC KEY-----'
         config.write_text(json.dumps(configuration))
         token.write_text('synthetic-cloudflare-token')
@@ -37,13 +47,16 @@ class RestoreTests(unittest.TestCase):
             calls.append((script, args, options))
             if script == secrets.STATUS:
                 return json.dumps(dict(status='already-active' if active else 'prepared', edgeAddress='172.22.0.2')).encode()
-            if script == secrets.CF_STATUS:
+            if script == FILE_RECEIVER and args[1] == 'status':
                 return b'active' if active else b'prepared'
             return b''
         output = io.StringIO()
         with patch.object(secrets, 'ssh', side_effect=ssh), redirect_stdout(output):
             result = secrets.restore(secrets.profile(EXAMPLE), config, token)
         self.assertNotIn('synthetic-cloudflare-token', output.getvalue())
+        self.assertNotIn(license_key, output.getvalue())
+        self.assertNotIn(license_key, str(result))
+        self.assertEqual(result['primeUiLicense'], ('already-active' if active else 'restored') if with_license else 'unconfigured')
         self.assertFalse(result['servicesStarted'])
         return calls
 
@@ -51,24 +64,67 @@ class RestoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             calls = self.run_restore(folder, False)
         sends = [entry for entry in calls if entry[2].get('data') is not None]
-        self.assertEqual(len(sends), 3)
+        self.assertEqual(len(sends), 4)
         self.assertTrue(all(not options.get('sudo') for _, _, options in sends))
         application = json.loads(sends[1][2]['data'])
         values = json.loads(application['documents']['web-node']['values.json'])['variables']
         self.assertEqual(json.loads(values['APP_TRUSTED_PROXY_CIDRS']), ['172.22.0.2/32'])
         self.assertNotIn('master_key', sends[1][2]['data'].decode())
+        for script, args, _ in calls:
+            self.assertNotIn('synthetic-primeui-license', str((script, args)))
+        self.assertEqual([(args, opts['data']) for _, args, opts in sends if b'synthetic-primeui-license' in opts['data']],
+                         [(['angular-build', 'receive'], b'synthetic-primeui-license')])
 
     def test_already_active_secrets_are_not_replaced(self):
         with tempfile.TemporaryDirectory() as folder:
             calls = self.run_restore(folder, True)
         self.assertFalse(any(options.get('data') for _, _, options in calls))
-        self.assertFalse(any(script in (secrets.APPLY, secrets.CF_APPLY) for script, _, _ in calls))
+        self.assertFalse(any(script == secrets.APPLY or script == FILE_RECEIVER and args[1] == 'apply'
+                             for script, args, _ in calls))
+
+    def test_existing_profile_without_frontend_build_key_still_restores(self):
+        with tempfile.TemporaryDirectory() as folder:
+            calls = self.run_restore(folder, False, with_license=False)
+        self.assertFalse(any('angular-build' in args for _, args, _ in calls))
 
     def test_guest_code_is_valid_python_and_transports_fail_closed(self):
-        for name in ('PREPARE', 'STATUS', 'RECEIVE', 'APPLY', 'CF_PREPARE', 'CF_STATUS', 'CF_RECEIVE', 'CF_APPLY'):
+        compile(FILE_RECEIVER, 'preview_file_secret.py', 'exec')
+        for name in ('PREPARE', 'STATUS', 'RECEIVE', 'APPLY'):
             compile(getattr(secrets, name), name, 'exec')
         with self.assertRaises(ValueError):
             secrets.ssh('host', 'print(1)', sudo=True, data=b'secret')
+
+
+@unittest.skipUnless(os.environ.get('PREVIEW_SECRET_FIXTURE') == '1' and sys.platform == 'linux',
+                     'Disposable root Linux tmpfs only')
+class FileSecretTests(unittest.TestCase):
+    def test_build_and_cloudflare_files_are_private_and_not_replaced(self):
+        import pwd
+        account = pwd.getpwnam('nobody')
+        for role, destination, uid in [('angular-build', '/run/mercurion-preview-build/primeui-license', 0),
+                                       ('cloudflare', '/run/mercurion-cloudflared/token', 65532)]:
+            marker = b'synthetic-license-for-test' if role == 'angular-build' else b'synthetic-cloudflare-token'
+            def invoke(phase, data=None, success=True):
+                privileged = phase in ('prepare', 'apply')
+                result = subprocess.run([sys.executable, '-B', '-c', FILE_RECEIVER, role, phase], input=data,
+                    env={**os.environ, 'SUDO_USER': account.pw_name}, capture_output=True,
+                    user=0 if privileged else account.pw_uid, group=0 if privileged else account.pw_gid)
+                self.assertEqual(result.returncode == 0, success)
+                self.assertNotIn(marker, result.stdout + result.stderr)
+                return result.stdout.strip()
+            self.assertEqual(invoke('prepare'), b'prepared')
+            self.assertEqual(invoke('status'), b'prepared')
+            invoke('receive', marker + b'\n', success=False)
+            invoke('receive', marker)
+            invoke('receive', b'synthetic-second-value', success=False)
+            self.assertEqual(invoke('apply'), b'restored')
+            file = Path(destination)
+            info = file.lstat()
+            self.assertEqual((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode), info.st_nlink), (uid, uid, 0o400, 1))
+            self.assertEqual(file.read_bytes(), marker)
+            self.assertEqual(invoke('prepare'), b'active')
+            self.assertEqual(invoke('status'), b'active')
+            self.assertFalse((file.parent/'inbox').exists())
 
 
 class RolloutTests(unittest.TestCase):

@@ -10,6 +10,18 @@ import preview_credentials as credentials
 
 
 class PreviewCredentialTests(unittest.TestCase):
+    def test_build_key_is_scoped_and_invalid_values_are_never_echoed(self):
+        value = self.configuration()
+        value['angularBuildSecrets'] = {'PRIMEUI_LICENSE_KEY': 'synthetic.license.marker'}
+        credentials.validate(value)
+        self.assertNotIn('synthetic.license.marker', str(credentials.application_document(value, ['192.0.2.1/32'])))
+        self.assertNotIn('synthetic.license.marker', str(credentials.server_documents(value)))
+        for build in ({'UNEXPECTED': 'synthetic.license.marker'}, {'PRIMEUI_LICENSE_KEY': None},
+                      {'PRIMEUI_LICENSE_KEY': 'synthetic.license.marker\n'}):
+            value['angularBuildSecrets'] = build
+            with self.assertRaisesRegex(ValueError, '^Invalid angularBuildSecrets.PRIMEUI_LICENSE_KEY$'):
+                credentials.validate(value)
+
     def test_json_port_and_boolean_are_serialized_only_at_environment_boundary(self):
         for port in (465, 465.0, '465'):
             for secure in (True, False, 'true', 'false'):

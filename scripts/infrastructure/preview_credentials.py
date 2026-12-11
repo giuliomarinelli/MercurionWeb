@@ -6,6 +6,7 @@ import json
 import ipaddress
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -81,6 +82,7 @@ def template(origin, keys):
     internal.update(APP_NATS_USERNAME='preview-web-node', APP_NATS_PASSWORD=secrets.token_hex(32))
     return {'schemaVersion': 1, 'environment': 'preview', 'origin': origin,
             'providers': {name: '' for name in PROVIDERS},
+            'angularBuildSecrets': {'PRIMEUI_LICENSE_KEY': ''},
             'applicationSecrets': internal,
             'postgresServer': {'adminPassword': secrets.token_hex(32)},
             'tox21': {'username': 'preview-tox21', 'password': secrets.token_hex(32)},
@@ -91,12 +93,19 @@ def template(origin, keys):
 def validate(document, application=True):
     expected = {'schemaVersion', 'environment', 'origin', 'providers', 'applicationSecrets',
                 'postgresServer', 'tox21', 'meilisearchServer', 'meilisearchClients'}
+    if isinstance(document, dict) and 'angularBuildSecrets' in document:
+        expected.add('angularBuildSecrets')
     if (not isinstance(document, dict) or set(document) != expected
             or any(not isinstance(document.get(name), dict) for name in
                    expected - {'schemaVersion', 'environment', 'origin'})
             or document['schemaVersion'] != 1
             or document['environment'] != 'preview' or set(document['providers']) != set(PROVIDERS)):
         raise ValueError('Invalid preview configuration shape')
+    if 'angularBuildSecrets' in document:
+        build = document['angularBuildSecrets']
+        if (set(build) != {'PRIMEUI_LICENSE_KEY'} or not isinstance(build['PRIMEUI_LICENSE_KEY'], str)
+                or not re.fullmatch(r'[!-~]{0,16384}', build['PRIMEUI_LICENSE_KEY'])):
+            raise ValueError('Invalid angularBuildSecrets.PRIMEUI_LICENSE_KEY')
     validate_origin(document['origin'])
     master = document['meilisearchServer'].get('masterKey')
     if not isinstance(master, str) or len(master) < 32:
