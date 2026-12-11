@@ -23,6 +23,7 @@ RUN npm ci --ignore-scripts
 
 FROM dependencies AS source
 COPY scripts/build-identity.mjs scripts/build-identity.mjs
+COPY scripts/prepare-angular-assets.mjs scripts/prepare-angular-assets.mjs
 COPY scripts/npm-compat/patches scripts/npm-compat/patches
 COPY packages/rest-contracts packages/rest-contracts
 COPY packages/socket-contracts packages/socket-contracts

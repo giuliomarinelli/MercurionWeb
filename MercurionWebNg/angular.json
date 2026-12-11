@@ -32,29 +32,8 @@
                 "input": "public"
               },
               {
-                "glob": "RDKit_minimal.wasm",
-                "input": "../node_modules/@rdkit/rdkit/dist/",
-                "output": "/"
-              },
-              {
-                "glob": "*.svg",
-                "input": "../node_modules/svg-country-flags/svg",
-                "output": "flags"
-              },
-              {
-                "glob": "quill.core.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
-              },
-              {
-                "glob": "quill.bubble.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
-              },
-              {
-                "glob": "quill.snow.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
+                "glob": "**/*",
+                "input": "node_modules/.mercurion-assets"
               }
             ],
             "styles": ["src/styles.css"],
@@ -162,29 +141,8 @@
                 "input": "public"
               },
               {
-                "glob": "RDKit_minimal.wasm",
-                "input": "../node_modules/@rdkit/rdkit/dist/",
-                "output": "/"
-              },
-              {
-                "glob": "*.svg",
-                "input": "../node_modules/svg-country-flags/svg",
-                "output": "flags"
-              },
-              {
-                "glob": "quill.core.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
-              },
-              {
-                "glob": "quill.bubble.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
-              },
-              {
-                "glob": "quill.snow.css",
-                "input": "../node_modules/quill/dist",
-                "output": "quill"
+                "glob": "**/*",
+                "input": "node_modules/.mercurion-assets"
               }
             ],
             "styles": ["src/styles.css"],

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common'
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -28,7 +27,7 @@ let nextGeneratedId = 0
 @Component({
   selector: 'm-textarea',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   host: { class: 'block', '[attr.id]': 'null' },
   template: `
     <div class="w-full">

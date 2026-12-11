@@ -17,7 +17,7 @@
     "test:e2e:critical": "playwright test --project=critical",
     "test:e2e:critical:report": "playwright test --project=critical --reporter=line",
     "test:e2e:system": "playwright test --project=system",
-    "postinstall": "npm run build --workspace @mercurion/rest-contracts && npm run build --workspace @mercurion/socket-contracts && patch-package --patch-dir MercurionWebNg/patches --error-on-fail && patch-package --patch-dir MercurionWebNode/patches --error-on-fail && patch-package --patch-dir scripts/npm-compat/patches --error-on-fail",
+    "postinstall": "npm run build --workspace @mercurion/rest-contracts && npm run build --workspace @mercurion/socket-contracts && patch-package --patch-dir MercurionWebNg/patches --error-on-fail && patch-package --patch-dir MercurionWebNode/patches --error-on-fail && patch-package --patch-dir scripts/npm-compat/patches --error-on-fail && node scripts/prepare-angular-assets.mjs",
     "autonomous:plan": "node docs/autonomous-development/tools/plan-dependency-graph.mjs --json",
     "autonomous:assert-finalizable": "node docs/autonomous-development/tools/assert-session-finalizable.mjs",
     "ci:docs": "node scripts/check-documentation.mjs",
@@ -115,7 +115,8 @@
     "jscpd": "4.0.5",
     "pacote": "21.5.1",
     "patch-package": "8.0.1",
-    "rxjs": "7.8.1"
+    "rxjs": "7.8.1",
+    "typescript": "5.9.3"
   },
   "overrides": {
     "deepmerge": "npm:@shivammathur/deepmerge@4.3.2",

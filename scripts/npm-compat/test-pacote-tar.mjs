@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 // Exercise the packages that this checkout's Angular CLI actually resolves.
-const projectRequire = createRequire(resolve('package.json'))
+const projectRequire = createRequire(resolve('MercurionWebNg/package.json'))
 const cliRequire = createRequire(projectRequire.resolve('@angular/cli/package.json'))
 const pacoteRequire = createRequire(cliRequire.resolve('pacote'))
 const pacote = cliRequire('pacote')

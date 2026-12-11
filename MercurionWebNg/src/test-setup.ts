@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { provideZoneChangeDetection } from '@angular/core'
 import { getTestBed, TestBed } from '@angular/core/testing'
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing'
 import { provideRouter } from '@angular/router'
@@ -19,6 +20,7 @@ getTestBed().initTestEnvironment(
 beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [
+      provideZoneChangeDetection(),
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter([]),
