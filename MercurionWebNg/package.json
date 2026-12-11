@@ -1,10 +1,10 @@
 {
   "name": "mercurion_web_ng",
   "version": "1.0.0",
-  "packageManager": "npm@10.9.2",
+  "packageManager": "npm@10.9.9",
   "engines": {
-    "node": "22.16.0",
-    "npm": "10.9.2"
+    "node": "22.24.0",
+    "npm": "10.9.9"
   },
   "scripts": {
     "ng": "ng",

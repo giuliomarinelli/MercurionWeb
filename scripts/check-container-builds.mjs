@@ -10,9 +10,9 @@ const targets = {
 };
 
 const requiredToolchain = [
-  'FROM node:22.16.0-alpine AS',
-  'test "$(node --version)" = "v22.16.0"',
-  'test "$(npm --version)" = "10.9.2"',
+  'FROM node:22.24.0-alpine3.24 AS',
+  'test "$(node --version)" = "v22.24.0"',
+  'test "$(npm --version)" = "10.9.9"',
 ];
 
 const runtimeUsers = {

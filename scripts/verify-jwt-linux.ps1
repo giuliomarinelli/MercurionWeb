@@ -1,5 +1,5 @@
 param(
-    [string]$BaseImage = "node:22.16.0-bookworm-slim",
+    [string]$BaseImage = "node:22.24.0-bookworm-slim",
     [string]$ArtifactsDirectory = ""
 )
 $ErrorActionPreference = "Stop"

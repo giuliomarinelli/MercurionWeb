@@ -27,7 +27,8 @@ work on Tox21 requires a separate explicit task in its repository.
 
 ## Prerequisites
 
-- Node.js `22.16.0` and npm `10.9.2` for the root workspace.
+- Node.js `22.24.0` and npm `10.9.9` for root workspace development, CI and Docker builds.
+  The Nest runtime image has a separate digest pin for Node.js `22.23.4` on Alpine 3.24.
 - Docker Desktop for PostgreSQL/pgvector, Redis, NATS, Meilisearch and nginx.
 - Python and the Tox21 dependencies when exercising inference. Create the virtualenv in
   that repository using its README; `.venv` is local and is not checked in.

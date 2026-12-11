@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=node:22.16.0-bookworm-slim
+ARG BASE_IMAGE=node:22.24.0-bookworm-slim
 FROM ${BASE_IMAGE}
 USER root
 WORKDIR /usr/src/app

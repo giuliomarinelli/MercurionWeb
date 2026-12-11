@@ -1,6 +1,6 @@
 # Reusable Nest image targets: production, staging and test.
 
-FROM node:22.16.0-alpine AS dependencies
+FROM node:22.24.0-alpine3.24 AS dependencies
 WORKDIR /workspace
 ARG BUILD_REVISION
 ENV BUILD_REVISION=$BUILD_REVISION
@@ -12,7 +12,7 @@ RUN apk add --no-cache \
   python3 \
   make \
   g++
-RUN test "$(node --version)" = "v22.16.0" && test "$(npm --version)" = "10.9.2"
+RUN test "$(node --version)" = "v22.24.0" && test "$(npm --version)" = "10.9.9"
 
 COPY package.json package-lock.json ./
 COPY MercurionWebNg/package.json MercurionWebNg/package.json
