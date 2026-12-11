@@ -350,7 +350,20 @@ jobs:
         run: npm run ci:build:angular
 
       - name: Verify UI catalog and visual baselines
-        run: npm run ci:ui:catalog
+        id: catalog
+        env:
+          PRIMEUI_LICENSE_KEY: >-
+            ${{ (github.event_name != 'pull_request' ||
+                (github.event.pull_request.head.repo.full_name == github.repository &&
+                 contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) &&
+                 github.event.pull_request.user.login != 'dependabot[bot]')) &&
+                secrets.PRIMEUI_LICENSE_KEY || '' }}
+        shell: bash
+        run: |
+          if [[ -n "${PRIMEUI_LICENSE_KEY:+configured}" ]]; then
+            echo "licensed=true" >> "$GITHUB_OUTPUT"
+          fi
+          npm run ci:ui:catalog
 
       - name: Build Nest
         run: npm run ci:build:nest
@@ -364,10 +377,11 @@ jobs:
           path: |
             MercurionWebNg/dist
             MercurionWebNode/dist
-            MercurionWebNg/**/*.stats.json
+            MercurionWebNg/dist/**/browser-stats.json
             MercurionWebNg/dist/**/bundle-gate-report.json
             MercurionWebNg/**/*.json
             test-results
+            ${{ steps.catalog.outputs.licensed == 'true' && '!MercurionWebNg/dist/mercurion-ui-catalog/browser/**' || '' }}
 
   browser-e2e:
     name: Critical browser journeys
@@ -540,7 +554,20 @@ jobs:
         run: node --test scripts/test-container-dev-dependencies.mjs
 
       - name: Build container without cache
-        run: docker build --pull --no-cache --file "${{ matrix.dockerfile }}" --target "${{ matrix.target }}" --build-arg BUILD_VERSION --build-arg BUILD_REVISION --tag "mercurion-ci-${{ matrix.name }}" .
+        shell: bash
+        env:
+          PRIMEUI_LICENSE_KEY: >-
+            ${{ matrix.name == 'angular-staging' && (github.event_name != 'pull_request' ||
+                (github.event.pull_request.head.repo.full_name == github.repository &&
+                 contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) &&
+                 github.event.pull_request.user.login != 'dependabot[bot]')) &&
+                secrets.PRIMEUI_LICENSE_KEY || '' }}
+        run: |
+          secret_args=()
+          if [[ -n "${PRIMEUI_LICENSE_KEY:+configured}" ]]; then
+            secret_args+=(--secret id=primeui_license,env=PRIMEUI_LICENSE_KEY)
+          fi
+          docker build --pull --no-cache "${secret_args[@]}" --file "${{ matrix.dockerfile }}" --target "${{ matrix.target }}" --build-arg BUILD_VERSION --build-arg BUILD_REVISION --tag "mercurion-ci-${{ matrix.name }}" .
 
       - name: Inspect standalone runtime contract
         run: node scripts/check-container-runtime.mjs --dockerfile "${{ matrix.dockerfile }}" --image "mercurion-ci-${{ matrix.name }}"
