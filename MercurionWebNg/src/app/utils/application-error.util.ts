@@ -1,3 +1,4 @@
+import { ServerError } from '@apollo/client/errors'
 import {
   ApplicationErrorCode,
   isApplicationErrorEnvelope,
@@ -39,6 +40,14 @@ function findApplicationErrorCode(
     return undefined
   }
   visited.add(value)
+
+  if (ServerError.is(value)) {
+    try {
+      return findApplicationErrorCode(JSON.parse(value.bodyText), visited)
+    } catch {
+      return undefined
+    }
+  }
 
   const candidate = value as Record<string, unknown>
   if (isApplicationErrorEnvelope(candidate)) {

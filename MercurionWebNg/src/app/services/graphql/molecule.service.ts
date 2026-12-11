@@ -22,6 +22,7 @@ import {
   ApplicationErrorCode
 } from '../../utils/application-error.util'
 import { GRAPHQL_QUERY_FETCH_POLICY } from './graphql-query-policy'
+import { extractGqlData } from './graphql-helpers/v1/extract-gql-data.helper'
 import { MoleculeNameByCanonicalSmilesDTO } from './molecule-name-by-canonical-smiles.dto'
 
 @Injectable({
@@ -42,7 +43,7 @@ export class MoleculeService {
         }
       })
       .pipe(
-        map(result => result.data.moleculeByMolregno),
+        map(result => extractGqlData(result, 'moleculeByMolregno', true)),
         switchMap(mol => {
           if (mol == null) {
             return throwError(() =>
@@ -64,7 +65,7 @@ export class MoleculeService {
           credentials: 'include'
         }
       }).pipe(
-        map(result => result.data.moleculePreviewsByMolregnos)
+        map(result => extractGqlData(result, 'moleculePreviewsByMolregnos'))
       )
   }
 
@@ -86,7 +87,7 @@ export class MoleculeService {
         ...options,
         fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.ephemeralLookup,
         query: MoleculeNameByCanonicalSmilesPublicDocument
-      }).pipe(map(result => result.data.moleculeNameByCanonicalSmilesPublic))
+      }).pipe(map(result => extractGqlData(result, 'moleculeNameByCanonicalSmilesPublic')))
       : this.apollo.query<
         MoleculeNameByCanonicalSmilesQuery,
         MoleculeNameByCanonicalSmilesQueryVariables
@@ -94,7 +95,7 @@ export class MoleculeService {
         ...options,
         fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.ephemeralLookup,
         query: MoleculeNameByCanonicalSmilesDocument
-      }).pipe(map(result => result.data.moleculeNameByCanonicalSmiles))
+      }).pipe(map(result => extractGqlData(result, 'moleculeNameByCanonicalSmiles')))
 
     return lookup
   }

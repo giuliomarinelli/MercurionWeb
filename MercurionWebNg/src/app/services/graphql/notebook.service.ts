@@ -1,6 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core'
-import { Apollo } from 'apollo-angular'
-import { DocumentNode } from 'graphql'
+import { Apollo, TypedDocumentNode } from 'apollo-angular'
 import { finalize, map, Observable, tap } from 'rxjs'
 import {
   ArchiveExperimentExecutionDocument,
@@ -13,17 +12,11 @@ import {
   CreateNotebookExperimentDocument,
   CreateNotebookSectionDocument,
   GetAllNotebooksDocument,
-  GetAllNotebooksQuery,
   GetExperimentExecutionDocument,
-  GetExperimentExecutionQuery,
   GetExperimentProtocolRevisionDocument,
-  GetExperimentProtocolRevisionQuery,
   GetNotebookDetailDocument,
-  GetNotebookDetailQuery,
   GetNotebookExperimentDocument,
-  GetNotebookExperimentQuery,
   GetNotebookSectionDocument,
-  GetNotebookSectionQuery,
   LinkMoleculeToExecutionDocument,
   LinkSynthesisToExecutionDocument,
   LinkSynthesisToExperimentDocument,
@@ -60,188 +53,166 @@ export class NotebookService {
 
   constructor(private readonly apollo: Apollo) {}
 
-  private read<T extends Record<string, unknown>, K extends keyof T>(
-    query: DocumentNode,
+  private read<T extends Record<string, unknown>, V extends Record<string, unknown>, K extends keyof T>(
+    query: TypedDocumentNode<T, V>,
     field: K,
-    variables?: Record<string, unknown>,
+    variables: NoInfer<V>,
   ): Observable<T[K]> {
-    return this.apollo.query<T, Record<string, unknown>>({
+    return this.apollo.query<T, V>({
       query, variables,
       fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.mutableSnapshot,
     }).pipe(map(result => extractGqlData<T, K>(result, field, true) as T[K]))
   }
 
-  private write<T extends Record<string, unknown>, K extends keyof T>(
-    mutation: DocumentNode,
+  private write<T extends Record<string, unknown>, V extends Record<string, unknown>, K extends keyof T>(
+    mutation: TypedDocumentNode<T, V>,
     field: K,
-    variables: Record<string, unknown>,
+    variables: NoInfer<V>,
   ): Observable<NonNullable<T[K]>> {
-    return this.apollo.mutate<T, Record<string, unknown>>({
+    return this.apollo.mutate<T, V>({
       mutation, variables,
     }).pipe(map(result => extractGqlData<T, K>(result, field)))
   }
 
   getAllNotebooks(): Observable<NotebookTree[]> {
     this._loading.set(true)
-    return this.read<GetAllNotebooksQuery, 'labNotebooksByUser'>(
-      GetAllNotebooksDocument, 'labNotebooksByUser'
+    return this.read(
+      GetAllNotebooksDocument, 'labNotebooksByUser', {}
     ).pipe(
-      map(notebooks => notebooks as NotebookTree[]),
       tap(notebooks => this._notebooks.set(notebooks)),
       finalize(() => this._loading.set(false)),
     )
   }
 
   getNotebookById(id: string): Observable<NotebookTree | null> {
-    return this.read<GetNotebookDetailQuery, 'labNotebook'>(
+    return this.read(
       GetNotebookDetailDocument, 'labNotebook', { id }
-    ).pipe(map(item => item as NotebookTree | null))
+    )
   }
 
   getSectionById(id: string): Observable<SectionTree | null> {
-    return this.read<GetNotebookSectionQuery, 'notebookSection'>(
+    return this.read(
       GetNotebookSectionDocument, 'notebookSection', { id }
-    ).pipe(map(section => section as SectionTree | null))
+    )
   }
 
   getExperimentById(id: string): Observable<ExperimentTree | null> {
-    return this.read<GetNotebookExperimentQuery, 'notebookExperiment'>(
+    return this.read(
       GetNotebookExperimentDocument, 'notebookExperiment', { id }
-    ).pipe(map(experiment => experiment as ExperimentTree | null))
+    )
   }
 
   getExecutionById(id: string): Observable<ExecutionTree | null> {
-    return this.read<GetExperimentExecutionQuery, 'experimentExecution'>(
+    return this.read(
       GetExperimentExecutionDocument, 'experimentExecution', { id }
-    ).pipe(map(execution => execution as ExecutionTree | null))
+    )
   }
 
   getProtocolRevisionById(id: string): Observable<ProtocolRevisionDetail | null> {
-    return this.read<GetExperimentProtocolRevisionQuery, 'experimentProtocolRevision'>(
+    return this.read(
       GetExperimentProtocolRevisionDocument, 'experimentProtocolRevision', { id }
-    ).pipe(map(revision => revision as ProtocolRevisionDetail | null))
+    )
   }
 
   createNotebook(title: string): Observable<{ id: string; title: string }> {
-    return this.write<{ createLabNotebook: { id: string; title: string } }, 'createLabNotebook'>(
+    return this.write(
       CreateLabNotebookDocument, 'createLabNotebook', { input: { title } }
     )
   }
 
   updateNotebook(id: string, changes: { title?: string; premiseDelta?: NotebookDelta | null }):
   Observable<{ id: string; title: string }> {
-    return this.write<{ updateLabNotebook: { id: string; title: string } }, 'updateLabNotebook'>(
+    return this.write(
       UpdateLabNotebookDocument, 'updateLabNotebook', { input: { id, ...changes } }
     )
   }
 
   archiveNotebook(id: string): Observable<{ id: string; archivedAt: string | null }> {
-    return this.write<
-      { archiveLabNotebook: { id: string; archivedAt: string | null } }, 'archiveLabNotebook'
-    >(ArchiveLabNotebookDocument, 'archiveLabNotebook', { id })
+    return this.write(ArchiveLabNotebookDocument, 'archiveLabNotebook', { id })
   }
 
   createSection(notebookId: string, title: string): Observable<{ id: string; title: string }> {
-    return this.write<
-      { createNotebookSection: { id: string; title: string } }, 'createNotebookSection'
-    >(CreateNotebookSectionDocument, 'createNotebookSection', { input: { notebookId, title } })
+    return this.write(CreateNotebookSectionDocument, 'createNotebookSection', { input: { notebookId, title } })
   }
 
   updateSection(id: string, changes: { title?: string; contentDelta?: NotebookDelta | null }):
   Observable<{ id: string; title: string }> {
-    return this.write<
-      { updateNotebookSection: { id: string; title: string } }, 'updateNotebookSection'
-    >(UpdateNotebookSectionDocument, 'updateNotebookSection', { input: { id, ...changes } })
+    return this.write(UpdateNotebookSectionDocument, 'updateNotebookSection', { input: { id, ...changes } })
   }
 
   createExperiment(sectionId: string, title: string):
   Observable<{ id: string; title: string }> {
-    return this.write<
-      { createNotebookExperiment: { id: string; title: string } }, 'createNotebookExperiment'
-    >(CreateNotebookExperimentDocument, 'createNotebookExperiment', { input: { sectionId, title } })
+    return this.write(CreateNotebookExperimentDocument, 'createNotebookExperiment', { input: { sectionId, title } })
   }
 
   updateExperiment(id: string, changes: { title?: string; contentDelta?: NotebookDelta | null }):
   Observable<{ id: string; title: string }> {
-    return this.write<
-      { updateNotebookExperiment: { id: string; title: string } }, 'updateNotebookExperiment'
-    >(UpdateNotebookExperimentDocument, 'updateNotebookExperiment', { input: { id, ...changes } })
+    return this.write(UpdateNotebookExperimentDocument, 'updateNotebookExperiment', { input: { id, ...changes } })
   }
 
   archiveExperiment(id: string): Observable<{ id: string; archivedAt: string | null }> {
-    return this.write<
-      { archiveNotebookExperiment: { id: string; archivedAt: string | null } }, 'archiveNotebookExperiment'
-    >(ArchiveNotebookExperimentDocument, 'archiveNotebookExperiment', { id })
+    return this.write(ArchiveNotebookExperimentDocument, 'archiveNotebookExperiment', { id })
   }
 
   createExecution(experimentId: string, title: string):
   Observable<{ id: string; title: string; status: string }> {
-    return this.write<
-      { createExperimentExecution: { id: string; title: string; status: string } },
-      'createExperimentExecution'
-    >(CreateExperimentExecutionDocument, 'createExperimentExecution', { input: { experimentId, title } })
+    return this.write(CreateExperimentExecutionDocument, 'createExperimentExecution', { input: { experimentId, title } })
   }
 
   updateExecution(id: string, changes: { title?: string; contentDelta?: NotebookDelta | null }):
   Observable<{ id: string; title: string; status: string }> {
-    return this.write<
-      { updateExperimentExecution: { id: string; title: string; status: string } },
-      'updateExperimentExecution'
-    >(UpdateExperimentExecutionDocument, 'updateExperimentExecution', { input: { id, ...changes } })
+    return this.write(UpdateExperimentExecutionDocument, 'updateExperimentExecution', { input: { id, ...changes } })
   }
 
   startExecution(id: string): Observable<ExecutionTree> {
-    return this.write<{ startExperimentExecution: ExecutionTree }, 'startExperimentExecution'>(
+    return this.write(
       StartExperimentExecutionDocument, 'startExperimentExecution', { id }
     )
   }
 
   completeExecution(id: string): Observable<ExecutionTree> {
-    return this.write<{ completeExperimentExecution: ExecutionTree }, 'completeExperimentExecution'>(
+    return this.write(
       CompleteExperimentExecutionDocument, 'completeExperimentExecution', { id }
     )
   }
 
   cancelExecution(id: string): Observable<ExecutionTree> {
-    return this.write<{ cancelExperimentExecution: ExecutionTree }, 'cancelExperimentExecution'>(
+    return this.write(
       CancelExperimentExecutionDocument, 'cancelExperimentExecution', { id }
     )
   }
 
   archiveExecution(id: string): Observable<{ id: string; archivedAt: string | null }> {
-    return this.write<
-      { archiveExperimentExecution: { id: string; archivedAt: string | null } },
-      'archiveExperimentExecution'
-    >(ArchiveExperimentExecutionDocument, 'archiveExperimentExecution', { id })
+    return this.write(ArchiveExperimentExecutionDocument, 'archiveExperimentExecution', { id })
   }
 
   reorderSections(parentId: string, orderedIds: string[]): Observable<boolean> {
-    return this.write<{ reorderNotebookSections: boolean }, 'reorderNotebookSections'>(
+    return this.write(
       ReorderNotebookSectionsDocument, 'reorderNotebookSections', { input: { parentId, orderedIds } }
     )
   }
 
   reorderExperiments(parentId: string, orderedIds: string[]): Observable<boolean> {
-    return this.write<{ reorderNotebookExperiments: boolean }, 'reorderNotebookExperiments'>(
+    return this.write(
       ReorderNotebookExperimentsDocument, 'reorderNotebookExperiments', { input: { parentId, orderedIds } }
     )
   }
 
   reorderExecutions(parentId: string, orderedIds: string[]): Observable<boolean> {
-    return this.write<{ reorderExperimentExecutions: boolean }, 'reorderExperimentExecutions'>(
+    return this.write(
       ReorderExperimentExecutionsDocument, 'reorderExperimentExecutions', { input: { parentId, orderedIds } }
     )
   }
 
   linkSynthesisToExperiment(experimentId: string, synthesisId: string): Observable<boolean> {
-    return this.write<{ linkSynthesisToExperiment: boolean }, 'linkSynthesisToExperiment'>(
+    return this.write(
       LinkSynthesisToExperimentDocument, 'linkSynthesisToExperiment',
       { input: { experimentId, synthesisId } }
     )
   }
 
   unlinkSynthesisFromExperiment(experimentId: string, synthesisId: string): Observable<boolean> {
-    return this.write<{ unlinkSynthesisFromExperiment: boolean }, 'unlinkSynthesisFromExperiment'>(
+    return this.write(
       UnlinkSynthesisFromExperimentDocument, 'unlinkSynthesisFromExperiment',
       { input: { experimentId, synthesisId } }
     )
@@ -249,14 +220,14 @@ export class NotebookService {
 
   linkSynthesisToExecution(executionId: string, synthesisId: string, stepId?: string):
   Observable<boolean> {
-    return this.write<{ linkSynthesisToExecution: boolean }, 'linkSynthesisToExecution'>(
+    return this.write(
       LinkSynthesisToExecutionDocument, 'linkSynthesisToExecution',
       { input: { executionId, synthesisId, ...(stepId ? { stepId } : {}) } }
     )
   }
 
   linkMoleculeToExecution(executionId: string, moleculeId: string): Observable<boolean> {
-    return this.write<{ linkMoleculeToExecution: boolean }, 'linkMoleculeToExecution'>(
+    return this.write(
       LinkMoleculeToExecutionDocument, 'linkMoleculeToExecution',
       { input: { executionId, moleculeId } }
     )

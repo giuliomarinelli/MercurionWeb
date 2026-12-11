@@ -10,7 +10,7 @@ import { InjectionToken } from '@angular/core'
 type CacheObject = Record<string, unknown>
 type PaginatedResult = CacheObject & { items?: readonly unknown[] }
 
-export const MERCURION_APOLLO_CACHE = new InjectionToken<ApolloCache<unknown>>('MERCURION_APOLLO_CACHE')
+export const MERCURION_APOLLO_CACHE = new InjectionToken<ApolloCache>('MERCURION_APOLLO_CACHE')
 
 const PAGINATED_QUERY_FIELDS = [
   'myMoleculeCollectionsPaginated',
@@ -200,7 +200,7 @@ export function createMercurionApolloCache(): InMemoryCache {
   })
 }
 
-export function clearMercurionUserCache(cache: ApolloCache<unknown>): void {
+export function clearMercurionUserCache(cache: ApolloCache): void {
   for (const fieldName of USER_OWNED_QUERY_FIELDS) {
     cache.evict({ id: 'ROOT_QUERY', fieldName })
   }
@@ -208,7 +208,7 @@ export function clearMercurionUserCache(cache: ApolloCache<unknown>): void {
 }
 
 export function invalidateMercurionFields(
-  cache: ApolloCache<unknown>,
+  cache: ApolloCache,
   fields: readonly string[]
 ): void {
   for (const fieldName of fields) {

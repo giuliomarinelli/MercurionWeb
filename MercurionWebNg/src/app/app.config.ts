@@ -4,7 +4,7 @@ import { routes } from './app.routes'
 import { Apollo, provideApollo } from 'apollo-angular'
 import { ApolloLink } from '@apollo/client/core'
 import { HttpLink } from 'apollo-angular/http'
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http'
 import { APP_BASE_HREF } from '@angular/common'
 import { AuthInterceptor } from './interceptors/auth.interceptor'
 import { AuthFallbackInterceptor } from './interceptors/auth-fallback.interceptor'
@@ -13,6 +13,7 @@ import { ContractVersionInterceptor } from './interceptors/contract-version.inte
 import { ClientInstanceInterceptor } from './interceptors/client-instance.interceptor'
 import { MercurionTitleStrategy } from './mercurion-title-strategy'
 import { CONTRACT_VERSION_HEADER, CURRENT_CONTRACT_MAJOR } from '@mercurion/rest-contracts'
+import { GRAPHQL_ENDPOINT, preserveGraphqlNetworkFailure } from './services/graphql/graphql-network-failure'
 import { GRAPHQL_QUERY_FETCH_POLICY } from './services/graphql/graphql-query-policy'
 import {
   createMercurionApolloCache,
@@ -30,7 +31,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       })
     ),
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withInterceptors([preserveGraphqlNetworkFailure]), withInterceptorsFromDi()),
     provideApollo(() => {
       const httpLink = inject(HttpLink)
       const contractVersionLink = new ApolloLink((operation, forward) => {
@@ -40,19 +41,17 @@ export const appConfig: ApplicationConfig = {
         return forward(operation)
       })
       return {
-        link: contractVersionLink.concat(httpLink.create({ uri: '/api/graphql' })),
+        link: ApolloLink.from([contractVersionLink, httpLink.create({ uri: GRAPHQL_ENDPOINT })]),
         cache: createMercurionApolloCache(),
         defaultOptions: {
           query: {
-            fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.stableReference,
-            errorPolicy: 'none'
+            fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.stableReference
           },
           watchQuery: {
             fetchPolicy: GRAPHQL_QUERY_FETCH_POLICY.ownedReactive,
-            errorPolicy: 'none'
+            notifyOnNetworkStatusChange: false
           }
-        },
-        uri: '/api/graphql'
+        }
       }
     }),
     {

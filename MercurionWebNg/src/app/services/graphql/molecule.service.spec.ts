@@ -8,6 +8,8 @@ import {
   MoleculeNameByCanonicalSmilesPublicDocument
 } from '../../generated/graphql'
 import { GRAPHQL_QUERY_FETCH_POLICY } from './graphql-query-policy'
+import { getApplicationErrorCode } from '../../utils/application-error.util'
+import { GqlDataError } from './graphql-helpers/v1/extract-gql-data.helper'
 import { MoleculeService } from './molecule.service'
 
 describe('MoleculeService', () => {
@@ -79,6 +81,16 @@ describe('MoleculeService', () => {
     await expectAsync(firstValueFrom(service.getMoleculeByMolregno('42')))
       .toBeRejectedWith(networkError)
     expect(querySpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('distinguishes an absent response from an explicitly missing molecule', async () => {
+    querySpy.and.returnValue(of({ data: undefined }))
+    await expectAsync(firstValueFrom(service.getMoleculeByMolregno('42')))
+      .toBeRejectedWithError(GqlDataError, 'GqlDataError::NoData')
+
+    querySpy.and.returnValue(of({ data: { moleculeByMolregno: null } }))
+    const code = await firstValueFrom(service.getMoleculeByMolregno('42')).catch(getApplicationErrorCode)
+    expect(code).toBe('MOLECULE_NOT_FOUND')
   })
 
   it('returns the updated DTO from an authenticated name lookup', async () => {

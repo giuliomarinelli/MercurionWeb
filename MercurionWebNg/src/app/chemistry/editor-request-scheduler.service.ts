@@ -1,4 +1,5 @@
 import { inject, Injectable, InjectionToken, signal } from '@angular/core'
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors'
 import { firstValueFrom, Observable, Subscriber, timeout } from 'rxjs'
 import { AuthStateStore } from '../services/auth-state.store'
 import { BrowserStorageRegistry, storageDescriptor } from '../services/browser-storage-registry'
@@ -32,22 +33,22 @@ function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? value as Record<string, unknown> : {}
 }
 
-/** Apollo wraps HttpErrorResponse in networkError; REST exposes it directly. */
 export function editorRetryDelay(error: unknown, attempt: number, now = Date.now()): number | null {
   if (attempt >= 3) return null
   const outer = record(error)
   const network = record(outer['networkError'] ?? error)
-  let body = network['error']
+  let body = ServerError.is(error) ? error.bodyText : network['error']
   if (typeof body === 'string') {
     try { body = JSON.parse(body) } catch { body = {} }
   }
-  const graphErrors = outer['graphQLErrors']
+  const graphErrors = CombinedGraphQLErrors.is(error) ? error.errors : outer['graphQLErrors']
   const extension = Array.isArray(graphErrors) ? record(record(graphErrors[0])['extensions']) : {}
   const code = record(body)['code'] ?? extension['code'] ?? outer['code']
   const status = network['status'] ?? network['statusCode'] ?? extension['status']
   if (code === 'SCIENTIFIC_RPC_OVERLOADED') return 500 * 2 ** attempt
   if (status === 429 || code === 'RATE_LIMITED') {
-    const headers = network['headers'] as { get?: (name: string) => string | null } | undefined
+    const headers = ServerError.is(error) ? error.response.headers :
+      network['headers'] as { get?: (name: string) => string | null } | undefined
     const retryAfter = headers?.get?.('Retry-After')
     if (retryAfter) {
       const seconds = Number(retryAfter)

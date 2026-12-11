@@ -332,7 +332,7 @@ describe('AuthStateStore', () => {
     const cache = {
       evict: jasmine.createSpy('evict'),
       gc: jasmine.createSpy('gc')
-    } as unknown as ApolloCache<unknown>
+    } as unknown as ApolloCache
     TestBed.configureTestingModule({
       providers: [
         { provide: MERCURION_APOLLO_CACHE, useValue: cache }

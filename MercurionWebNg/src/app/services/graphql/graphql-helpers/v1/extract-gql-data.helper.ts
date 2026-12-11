@@ -1,3 +1,5 @@
+import { ApolloLike, graphQLErrorsOf } from '../v2/apollo-like.model'
+
 type GraphQLErrorLike = { message?: string }
 
 export class GqlDataError extends Error {
@@ -8,13 +10,6 @@ export class GqlDataError extends Error {
     super(message ?? `GqlDataError::${kind}`)
     this.name = "GqlDataError"
   }
-}
-
-// forma super-larga che matcha ApolloQueryResult / MutationResult
-export type ApolloLike<T extends Record<string, unknown>> = {
-  data?: T | null
-  errors?: ReadonlyArray<unknown> | null
-  // Apollo spesso ha anche 'loading', 'extensions', ecc. ma non ci interessa
 }
 
 // default -> NON nullable
@@ -47,8 +42,9 @@ export function extractGqlData<
   field: K,
   allowNull: boolean = false
 ): T[K] | null {
-  if (res.errors && res.errors.length > 0) {
-    const messages = res.errors
+  const errors = graphQLErrorsOf(res)
+  if (errors.length > 0) {
+    const messages = errors
       .map((e): string => {
         if (typeof e === "object" && e !== null && "message" in e) {
           const m = (e as GraphQLErrorLike).message

@@ -1,4 +1,4 @@
-import { ApolloLike } from "./apollo-like.model"
+import { ApolloLike, graphQLErrorsOf } from "./apollo-like.model"
 import { GqlV2Error, GraphQLErrorLike } from "./gql-v2.error"
 
 export function extractGqlDataV2<
@@ -19,10 +19,10 @@ export function extractGqlDataV2<
   field: K,
   allowNull: boolean = false
 ): T[K] | null {
-  if (res.errors?.length) {
-    const gqlErrors = res.errors
+  const errors = graphQLErrorsOf(res)
+  if (errors.length) {
+    const gqlErrors = errors
       .filter((e): e is GraphQLErrorLike => typeof e === 'object' && e !== null)
-      .map(e => e as GraphQLErrorLike)
 
     throw new GqlV2Error('GraphQL', gqlErrors, String(field))
   }
