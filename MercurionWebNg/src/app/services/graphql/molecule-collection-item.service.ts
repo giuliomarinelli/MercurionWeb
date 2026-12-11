@@ -2,7 +2,7 @@ import { MoleculeSearchResult } from './../../Models/graphql/molecule-search/mol
 import { NormalizedMoleculeCollectionBasicData } from './../../Models/graphql/molecule.detail.models'
 import { PageModel } from '../../Models/graphql/page.models'
 import { Injectable, computed, inject, signal } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { Observable } from 'rxjs'
 import { map, tap } from 'rxjs/operators'
 
@@ -101,7 +101,7 @@ import { GRAPHQL_QUERY_FETCH_POLICY } from './graphql-query-policy'
 export class MoleculeCollectionItemService {
 
   // ======================= DEPS =======================
-  private readonly apollo = inject(Apollo)
+  private readonly apollo = inject(MercurionApollo)
   // ====================================================
 
 

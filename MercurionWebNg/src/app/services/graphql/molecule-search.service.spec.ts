@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { firstValueFrom, of } from 'rxjs'
 
 import { MoleculeSearchDocument } from '../../generated/graphql'
@@ -16,7 +16,7 @@ describe('MoleculeSearchService', () => {
     }))
     TestBed.configureTestingModule({
       providers: [{
-        provide: Apollo,
+        provide: MercurionApollo,
         useValue: { query: querySpy }
       }]
     })

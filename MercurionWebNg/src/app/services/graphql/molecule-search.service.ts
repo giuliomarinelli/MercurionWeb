@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { map, tap } from 'rxjs/operators'
 import { Observable } from 'rxjs'
 import { MoleculeSearchResult } from '../../Models/graphql/molecule-search/molecule-search-result.interface'
@@ -21,7 +21,7 @@ export class MoleculeSearchService {
   readonly results = computed(() => this._results())
   readonly loading = computed(() => this._loading())
 
-  constructor(private apollo: Apollo) { }
+  constructor(private apollo: MercurionApollo) { }
 
   searchMolecule(query: string, limit: number = 10): Observable<MoleculeSearchResult[]> {
     this._loading.set(true)

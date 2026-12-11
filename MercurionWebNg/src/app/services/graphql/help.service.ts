@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { map, Observable } from 'rxjs'
 import { ClientTicket, ClientTicketMessage, Ticket, TicketMessage } from '../../Models/graphql/help.models'
 import { extractGqlData } from './graphql-helpers/v1/extract-gql-data.helper'
@@ -54,7 +54,7 @@ import { GRAPHQL_QUERY_FETCH_POLICY } from './graphql-query-policy'
 })
 export class HelpService {
 
-  private readonly apollo = inject(Apollo)
+  private readonly apollo = inject(MercurionApollo)
 
   public myTicketDetail(ticketId: string): Observable<ClientTicket> {
     return this.apollo

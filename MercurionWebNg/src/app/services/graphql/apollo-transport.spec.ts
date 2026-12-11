@@ -2,7 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing'
 import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors'
 import { CONTRACT_VERSION_HEADER, CURRENT_CONTRACT_MAJOR } from '@mercurion/rest-contracts'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { appConfig } from '../../app.config'
 import { editorRetryDelay } from '../../chemistry/editor-request-scheduler.service'
 import { GetMoleculeDetailDocument } from '../../generated/graphql'
@@ -14,13 +14,13 @@ import { GqlV2Error } from './graphql-helpers/v2/gql-v2.error'
 
 describe('Apollo HTTP transport', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] })
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, MercurionApollo, provideHttpClientTesting()] })
   })
 
   afterEach(() => TestBed.inject(HttpTestingController).verify())
 
   function startQuery(onError: (error: unknown) => void) {
-    TestBed.inject(Apollo).query({
+    TestBed.inject(MercurionApollo).query({
       query: GetMoleculeDetailDocument, variables: { molregno: '42' }, fetchPolicy: 'no-cache'
     }).subscribe({ next: () => fail('Expected query failure'), error: onError })
     flushMicrotasks()
@@ -45,7 +45,7 @@ describe('Apollo HTTP transport', () => {
     expect(() => extractGqlDataV2(partial, 'name', true)).toThrowError(GqlV2Error)
   }))
 
-  it('uses the HTTP status, retry header and application error from an Apollo server error', fakeAsync(() => {
+  it('uses the HTTP status, retry header and application error from an MercurionApollo server error', fakeAsync(() => {
     let failure: unknown
     const request = startQuery(error => { failure = error })
     request.flush({ code: 'RATE_LIMITED' }, {

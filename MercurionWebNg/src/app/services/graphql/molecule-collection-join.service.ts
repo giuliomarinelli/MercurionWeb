@@ -1,6 +1,6 @@
 import { Helpers } from './../../helpers'
 import { Injectable } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { map, Observable } from 'rxjs'
 import { AddChemblMoleculeToCollectionInput, AddCustomMoleculeToCollectionInput } from '../../Models/graphql/molecule-collection/molecule-collection.types'
 import { extractGqlData } from './graphql-helpers/v1/extract-gql-data.helper'
@@ -22,7 +22,7 @@ import {
 // --- MoleculeJoinService ---
 @Injectable({ providedIn: 'root' })
 export class MoleculeJoinService {
-  constructor(private apollo: Apollo) { }
+  constructor(private apollo: MercurionApollo) { }
 
   // Aggiungi Chembl
   addChemblMoleculeToCollection(

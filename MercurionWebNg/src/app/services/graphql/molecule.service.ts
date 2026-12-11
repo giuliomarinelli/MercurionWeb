@@ -1,6 +1,6 @@
 import { MoleculeSearchResult } from './../../Models/graphql/molecule-search/molecule-search-result.interface'
 import { inject, Injectable } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { map, Observable, of, switchMap, throwError } from 'rxjs'
 import { MoleculeDetail } from '../../Models/graphql/molecule.detail.models'
 import {
@@ -30,7 +30,7 @@ import { MoleculeNameByCanonicalSmilesDTO } from './molecule-name-by-canonical-s
 })
 export class MoleculeService {
 
-  private readonly apollo = inject(Apollo)
+  private readonly apollo = inject(MercurionApollo)
 
   getMoleculeByMolregno(molregno: string): Observable<MoleculeDetail> {
     return this.apollo

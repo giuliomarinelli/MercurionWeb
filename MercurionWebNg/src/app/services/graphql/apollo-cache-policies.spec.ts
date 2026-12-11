@@ -1,9 +1,9 @@
+import { clearMercurionUserCache } from './graphql-session-cache'
 import {
   MyMoleculeCollectionsDocument,
   PaginatedCollectionsDocument
 } from '../../generated/graphql'
 import {
-  clearMercurionUserCache,
   createMercurionApolloCache,
   MERCURION_APOLLO_TYPE_POLICIES,
   mergePaginatedResults

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { print } from 'graphql'
 import { firstValueFrom, of } from 'rxjs'
 
@@ -25,12 +25,12 @@ import { MoleculeCollectionItemService } from './molecule-collection-item.servic
 
 describe('MoleculeCollectionItemService', () => {
   let service: MoleculeCollectionItemService
-  let apollo: jasmine.SpyObj<Apollo>
+  let apollo: jasmine.SpyObj<MercurionApollo>
 
   beforeEach(() => {
-    apollo = jasmine.createSpyObj<Apollo>('Apollo', ['query'])
+    apollo = jasmine.createSpyObj<MercurionApollo>('MercurionApollo', ['query'])
     TestBed.configureTestingModule({
-      providers: [{ provide: Apollo, useValue: apollo }]
+      providers: [{ provide: MercurionApollo, useValue: apollo }]
     })
     service = TestBed.inject(MoleculeCollectionItemService)
   })

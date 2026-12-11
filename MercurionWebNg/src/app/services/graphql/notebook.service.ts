@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core'
-import { Apollo, TypedDocumentNode } from 'apollo-angular'
+import type { TypedDocumentNode } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { finalize, map, Observable, tap } from 'rxjs'
 import {
   ArchiveExperimentExecutionDocument,
@@ -51,7 +52,7 @@ export class NotebookService {
   readonly notebooks = computed(() => this._notebooks())
   readonly loading = computed(() => this._loading())
 
-  constructor(private readonly apollo: Apollo) {}
+  constructor(private readonly apollo: MercurionApollo) {}
 
   private read<T extends Record<string, unknown>, V extends Record<string, unknown>, K extends keyof T>(
     query: TypedDocumentNode<T, V>,

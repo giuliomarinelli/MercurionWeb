@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { ApolloCache } from '@apollo/client/core'
 import { AuthStateStore } from './auth-state.store'
-import { MERCURION_APOLLO_CACHE } from './graphql/apollo-cache-policies'
+import { GraphqlSessionCache } from './graphql/graphql-session-cache'
 import {
   SessionConnectionState,
   SessionInvalidationCause,
@@ -327,17 +327,13 @@ describe('AuthStateStore', () => {
     expect(sessionStorage.getItem('preference')).toBe('compact')
   })
 
-  it('clears user-owned Apollo roots when the optional cache is provided', () => {
+  it('clears user-owned Apollo roots after the GraphQL client attaches its cache', () => {
     TestBed.resetTestingModule()
     const cache = {
       evict: jasmine.createSpy('evict'),
       gc: jasmine.createSpy('gc')
     } as unknown as ApolloCache
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: MERCURION_APOLLO_CACHE, useValue: cache }
-      ]
-    })
+    TestBed.inject(GraphqlSessionCache).attach(cache)
     const cacheStore = TestBed.inject(AuthStateStore)
 
     cacheStore.bootstrap()

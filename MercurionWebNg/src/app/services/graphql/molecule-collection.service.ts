@@ -1,6 +1,6 @@
 import { DuplicateCollectionRes } from './../../Models/graphql/molecule-collection/molecule-collection.types'
 import { Injectable, signal, computed } from '@angular/core'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { Observable, map, tap } from 'rxjs'
 import { BindManyCollectionsToMoleculeDTO, MoleculeCollection } from '../../Models/graphql/molecule-collection/molecule-collection.types'
 import { PageModel } from '../../Models/graphql/page.models'
@@ -75,7 +75,7 @@ export class MoleculeCollectionService {
   readonly collections = computed(() => this._collections())
   readonly loading = computed(() => this._loading())
 
-  constructor(private apollo: Apollo) { }
+  constructor(private apollo: MercurionApollo) { }
 
   // GET ALL
   getAllCollections(opts: CollectionFieldsOptions = {}): Observable<MoleculeCollection[]> {

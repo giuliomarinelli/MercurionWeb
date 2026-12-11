@@ -1,14 +1,20 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing'
-import { Apollo } from 'apollo-angular'
+import { MercurionApollo } from './mercurion-apollo'
 import { appConfig } from '../../app.config'
 import { CreateMoleculeCollectionDocument, MyMoleculeCollectionsDocument } from '../../generated/graphql'
+import { GraphqlSessionCache } from './graphql-session-cache'
 import { AuthStateStore } from '../auth-state.store'
 
 describe('Apollo collection reads across mutations and logout', () => {
   it('uses the warm result, refreshes the mutated list and drops it when the session ends', fakeAsync(() => {
-    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] })
-    const apollo = TestBed.inject(Apollo)
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, MercurionApollo, provideHttpClientTesting()] })
+    const attach = spyOn(TestBed.inject(GraphqlSessionCache), 'attach').and.callThrough()
+    const auth = TestBed.inject(AuthStateStore)
+    auth.bootstrap()
+    expect(attach).not.toHaveBeenCalled()
+    const apollo = TestBed.inject(MercurionApollo)
+    expect(attach).toHaveBeenCalledOnceWith(apollo.client.cache)
     const http = TestBed.inject(HttpTestingController)
     const seen: string[][] = []
     const collection = (id: string, name: string) => ({ __typename: 'MoleculeCollection', id, name })
@@ -45,7 +51,7 @@ describe('Apollo collection reads across mutations and logout', () => {
     listResponse(first, added)
     expect(seen[2]).toEqual(['Owner A', 'New collection'])
 
-    TestBed.inject(AuthStateStore).logout()
+    auth.logout()
     query()
     listResponse(replacement)
     expect(seen[3]).toEqual(['Owner B'])
