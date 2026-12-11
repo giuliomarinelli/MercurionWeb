@@ -10,7 +10,11 @@ bootstrapApplication(CatalogComponent, {
   providers: [
     provideZoneChangeDetection(),
     provideRouter([]),
-    providePrimeNG({ license: primeUiLicense, theme: mercurionPrimeTheme }),
+    // The catalog switch applies to the preview subtree. Legacy PrimeUI followed the document theme.
+    providePrimeNG({
+      license: primeUiLicense,
+      theme: { ...mercurionPrimeTheme, options: { darkModeSelector: 'html.dark' } },
+    }),
   ],
 }).catch(error => {
   // eslint-disable-next-line no-console
