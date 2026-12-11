@@ -30,6 +30,29 @@ describe('Molecule editor layout and mode context', () => {
     fixture.detectChanges()
   })
 
+  it('keeps the active view selected and requests a drawing export when the keyboard selects live analysis', async () => {
+    await fixture.whenStable()
+    fixture.detectChanges()
+    // Both the group and its individual buttons receive their values through NgModel.
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const root: HTMLElement = fixture.nativeElement
+    const group = root.querySelector<HTMLElement>('.editor-tabs[role="group"]')!
+    const [drawing, live] = group.querySelectorAll<HTMLElement>('[aria-pressed]')
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toContain('Vista dell’editor')
+    expect(drawing.getAttribute('aria-pressed')).toBe('true')
+    expect(live.getAttribute('aria-pressed')).toBe('false')
+
+    drawing.click()
+    expect(fixture.componentInstance.pendingTabChange()).toBeNull()
+    expect(drawing.getAttribute('aria-pressed')).toBe('true')
+    live.focus()
+    live.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }))
+    expect(document.activeElement).toBe(live)
+    expect(fixture.componentInstance.pendingTabChange()).toBe('live')
+    expect(fixture.componentInstance.triggerGetSmiles()).toBeTrue()
+  })
+
   it('explains unchanged edits and connects the save control to its status', () => {
     const component = fixture.componentInstance
     component.mode.set('edit')

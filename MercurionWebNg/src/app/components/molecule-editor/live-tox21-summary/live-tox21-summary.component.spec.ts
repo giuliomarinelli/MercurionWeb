@@ -54,6 +54,22 @@ describe('LiveTox21SummaryComponent', () => {
     tooltip.deactivate()
   }))
 
+  it('opens the information tooltip on keyboard focus and dismisses it with Escape', fakeAsync(() => {
+    fixture.detectChanges()
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button')
+    button.focus()
+    tick(1)
+    const bubble = document.querySelector('.m-editor-info-tooltip[role="tooltip"]')
+    expect(bubble?.parentElement).toBe(document.body)
+    expect(bubble?.textContent).toContain('Probabilità e soglie MT-21')
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)).not.toBeNull()
+
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+    tick()
+    expect(document.querySelector('.m-editor-info-tooltip[role="tooltip"]')).toBeNull()
+    expect(document.activeElement).toBe(button)
+  }))
+
   it('shows zero as a value and explains partial results without displaying invalid probabilities', () => {
     fixture.componentRef.setInput('inference', {
       'SR-ATAD5': { probability: 0, threshold: 0.5, is_positive: false },
