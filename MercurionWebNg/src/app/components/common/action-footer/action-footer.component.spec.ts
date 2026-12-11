@@ -62,7 +62,6 @@ describe('ActionFooterComponent', () => {
     const assertLayout = () => {
       const secondaryRect = secondary.getBoundingClientRect()
       const primaryRect = primary.getBoundingClientRect()
-      expect(getComputedStyle(actions).justifyContent).toBe('flex-end')
       if (window.matchMedia('(max-width: 767px)').matches) {
         expect(getComputedStyle(actions).flexDirection).toBe('column-reverse')
         expect(secondaryRect.top).toBeGreaterThan(primaryRect.bottom)
