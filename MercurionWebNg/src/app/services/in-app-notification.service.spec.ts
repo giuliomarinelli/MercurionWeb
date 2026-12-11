@@ -98,7 +98,7 @@ describe('InAppNotificationService', () => {
     })
 
     service = TestBed.inject(InAppNotificationService)
-    TestBed.flushEffects()
+    TestBed.tick()
   })
 
   afterEach(() => {
@@ -112,7 +112,7 @@ describe('InAppNotificationService', () => {
     })
     authenticated.set(true)
 
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(service.unreadCount()).toBe(2)
@@ -168,7 +168,7 @@ describe('InAppNotificationService', () => {
       sessionId: 'session-1',
     })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     notificationChanged.next({
@@ -193,7 +193,7 @@ describe('InAppNotificationService', () => {
       sessionId: 'session-1',
     })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     realtimeState.set({
@@ -202,7 +202,7 @@ describe('InAppNotificationService', () => {
       attempt: 7,
       reason: 'retry-exhausted',
     })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     const callsAfterDegradation = recover.calls.count()
@@ -219,16 +219,16 @@ describe('InAppNotificationService', () => {
     recover.and.callFake(() => of(baseline({ cursor: `cursor-${Math.min(++sequence, 5)}` })))
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     realtimeState.set({ kind: 'private' })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     const callsAfterConnection = recover.calls.count()
 
     for (let i = 0; i < 3; i++) {
-      TestBed.flushEffects()
+      TestBed.tick()
       flushMicrotasks()
     }
     expect(recover.calls.count()).toBe(callsAfterConnection)
@@ -244,7 +244,7 @@ describe('InAppNotificationService', () => {
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
     realtimeState.set({ kind: 'private' })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     expect(recover).toHaveBeenCalledTimes(1)
     expect(service.syncState()).toBe('degraded')
@@ -264,7 +264,7 @@ describe('InAppNotificationService', () => {
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
     realtimeState.set({ kind: 'degraded', mode: 'private', attempt: 7, reason: 'retry-exhausted' })
-    TestBed.flushEffects()
+    TestBed.tick()
     expect(response.observed).toBeTrue()
 
     TestBed.resetTestingModule()
@@ -277,7 +277,7 @@ describe('InAppNotificationService', () => {
   it('uses the explicit bulk cursor rather than the latest synchronized cursor', fakeAsync(() => {
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     const api = TestBed.inject(NotificationApiService)
     const dismissAll = api.dismissAll as jasmine.Spy
@@ -308,7 +308,7 @@ describe('InAppNotificationService', () => {
     service.recoveryApplied.subscribe((page) => cursors.push(page.cursor))
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     void service.refresh()
     flushMicrotasks()
@@ -320,7 +320,7 @@ describe('InAppNotificationService', () => {
   it('keeps a successful write separate from failed recovery and does not resend the write', fakeAsync(() => {
     clientSession.set({ userId: 'user-1', sessionId: 'session-1' })
     authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     const api = TestBed.inject(NotificationApiService)
     const setRead = api.setRead as jasmine.Spy

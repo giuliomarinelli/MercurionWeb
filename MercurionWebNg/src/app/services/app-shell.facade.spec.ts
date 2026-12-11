@@ -109,20 +109,20 @@ describe('AppShellFacade', () => {
       authState.authenticated()
     })
     TestBed.inject(AppShellFacade)
-    TestBed.flushEffects()
+    TestBed.tick()
     sessionSync.checkSession.calls.reset()
     sessionSync.checkSession.and.resolveTo()
 
     sessionSync.handshakeTick.set(1)
-    TestBed.flushEffects()
+    TestBed.tick()
     expect(sessionSync.checkSession).toHaveBeenCalledTimes(1)
     sessionSync.status.set('loggedIn')
     authState.authenticated.set(true)
-    TestBed.flushEffects()
+    TestBed.tick()
     expect(sessionSync.checkSession).toHaveBeenCalledTimes(1)
 
     sessionSync.handshakeTick.set(2)
-    TestBed.flushEffects()
+    TestBed.tick()
     expect(sessionSync.checkSession).toHaveBeenCalledTimes(2)
   })
 
@@ -141,7 +141,7 @@ describe('AppShellFacade', () => {
     const navigate = spyOn(router, 'navigateByUrl').and.callThrough()
 
     await router.navigateByUrl('/')
-    TestBed.flushEffects()
+    TestBed.tick()
     await TestBed.inject(ApplicationRef).whenStable()
 
     expect(router.url).toBe('/')
@@ -163,7 +163,7 @@ describe('AppShellFacade', () => {
     const dashboard = firstValueFrom(router.events.pipe(filter(event =>
       event instanceof NavigationEnd && event.urlAfterRedirects === '/dashboard')))
     await router.navigateByUrl('/')
-    TestBed.flushEffects()
+    TestBed.tick()
     await dashboard
 
     expect(router.url).toBe('/dashboard')
@@ -179,7 +179,7 @@ describe('AppShellFacade', () => {
     const dashboard = firstValueFrom(router.events.pipe(filter(event =>
       event instanceof NavigationEnd && event.urlAfterRedirects === '/dashboard')))
     await router.navigateByUrl('/welcome')
-    TestBed.flushEffects()
+    TestBed.tick()
     await dashboard
 
     expect(router.url).toBe('/dashboard')
@@ -196,11 +196,11 @@ describe('AppShellFacade', () => {
     })
 
     await router.navigateByUrl('/dashboard')
-    TestBed.flushEffects()
+    TestBed.tick()
     const login = firstValueFrom(router.events.pipe(filter(event =>
       event instanceof NavigationEnd && router.parseUrl(event.urlAfterRedirects).root.children['primary']?.segments[0]?.path === 'login')))
     authState.authenticated.set(false)
-    TestBed.flushEffects()
+    TestBed.tick()
     await login
 
     expect(facade.routePolicy().access).toBe('public')

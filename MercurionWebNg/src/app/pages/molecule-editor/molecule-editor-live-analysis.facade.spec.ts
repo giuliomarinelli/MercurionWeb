@@ -68,12 +68,12 @@ describe('MoleculeEditorLiveAnalysisFacade', () => {
     })
 
     facade = TestBed.inject(MoleculeEditorLiveAnalysisFacade)
-    TestBed.flushEffects()
+    TestBed.tick()
   })
 
   it('does not call live analysis services while the live tab is disabled', () => {
     facade.setContext('CCO', false)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     expect(ai.t1Inference).not.toHaveBeenCalled()
     expect(embedding.getSimilarBySmiles).not.toHaveBeenCalled()
@@ -84,7 +84,7 @@ describe('MoleculeEditorLiveAnalysisFacade', () => {
     ai.t1Inference.and.returnValue(delayedTox)
 
     facade.setContext('CCO', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     expect(facade.toxLoading()).toBeTrue()
     expect(facade.analogsLoading()).toBeFalse()
@@ -103,7 +103,7 @@ describe('MoleculeEditorLiveAnalysisFacade', () => {
     embedding.getSimilarBySmiles.and.returnValue(of([]))
 
     facade.setContext('N#N', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     expect(facade.analogs()).toEqual([])
     expect(facade.analogsUnavailable()).toBeTrue()
@@ -120,10 +120,10 @@ describe('MoleculeEditorLiveAnalysisFacade', () => {
     embedding.getSimilarBySmiles.and.returnValues(firstAnalogs, secondAnalogs)
 
     facade.setContext('CCO', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     facade.setContext('CCN', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     firstTox.next(prediction)
     firstTox.complete()
@@ -144,12 +144,12 @@ describe('MoleculeEditorLiveAnalysisFacade', () => {
 
   it('reuses cached live analysis when returning to the same canonical structure', () => {
     facade.setContext('CCO', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     facade.setContext('CCO', false)
-    TestBed.flushEffects()
+    TestBed.tick()
     facade.setContext('CCO', true)
-    TestBed.flushEffects()
+    TestBed.tick()
 
     expect(ai.t1Inference).toHaveBeenCalledTimes(1)
     expect(embedding.getSimilarBySmiles).toHaveBeenCalledTimes(1)

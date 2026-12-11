@@ -75,7 +75,7 @@ describe('Notification actions and concurrent recovery', () => {
       ],
     })
     vm = TestBed.inject(NotificationsFacade)
-    TestBed.flushEffects()
+    TestBed.tick()
     await Promise.resolve()
     await Promise.resolve()
   })
@@ -107,7 +107,7 @@ describe('Notification actions and concurrent recovery', () => {
         },
       ],
     })
-    TestBed.flushEffects()
+    TestBed.tick()
     pending.next({ items: [notificationFixture('B')], nextCursor: null })
     pending.complete()
     await loading
@@ -264,7 +264,7 @@ describe('Notification actions and concurrent recovery', () => {
       ],
     })
     publishRecovery({ ...recovery()!, cursor: 'two', hasMore: false, changes: [] })
-    TestBed.flushEffects()
+    TestBed.tick()
     expect(vm.items()).toEqual([])
   })
 

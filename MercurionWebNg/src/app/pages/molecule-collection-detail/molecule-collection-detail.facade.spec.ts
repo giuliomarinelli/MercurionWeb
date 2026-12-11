@@ -34,20 +34,20 @@ describe('MoleculeCollectionDetailFacade invalidations', () => {
     facade = TestBed.inject(MoleculeCollectionDetailFacade)
     facade.collectionId.set('collection-1')
     facade.items.set([row()])
-    TestBed.flushEffects()
+    TestBed.tick()
   })
 
   it('reloads once for a displayed molecule event without repeating after the list is replaced', fakeAsync(() => {
     TestBed.inject(DomainInvalidationService).publish({ domain: 'molecule', action: 'changed', remote: true, resourceId: 'molecule-1' })
     for (let i = 0; i < 4; i++) {
-      TestBed.flushEffects()
+      TestBed.tick()
       flushMicrotasks()
     }
     expect(fetchPage).toHaveBeenCalledTimes(1)
     expect(facade.items().map(item => item.id)).toEqual(['molecule-1'])
 
     facade.items.set([row()])
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     expect(fetchPage).toHaveBeenCalledTimes(1)
     tick(2600)
@@ -56,9 +56,9 @@ describe('MoleculeCollectionDetailFacade invalidations', () => {
 
   it('ignores a remote update for a molecule outside the displayed collection', fakeAsync(() => {
     TestBed.inject(DomainInvalidationService).publish({ domain: 'molecule', action: 'changed', remote: true, resourceId: 'other-molecule' })
-    TestBed.flushEffects()
+    TestBed.tick()
     facade.items.set([row()])
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     expect(fetchPage).not.toHaveBeenCalled()
   }))

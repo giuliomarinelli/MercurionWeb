@@ -53,7 +53,7 @@ describe('Public navigation with incomplete MFA', () => {
       })
       for (const path of ['/', '/welcome', '/login', '/register']) {
         await router.navigateByUrl(path)
-        TestBed.flushEffects()
+        TestBed.tick()
         await TestBed.inject(ApplicationRef).whenStable()
         expect(router.url).toBe(path)
         expect(auth.authenticated()).toBeFalse()

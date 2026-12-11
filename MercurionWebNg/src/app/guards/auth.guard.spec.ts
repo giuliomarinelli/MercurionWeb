@@ -66,7 +66,7 @@ describe('AuthGuard', () => {
 
     authenticate()
     finishRestore?.()
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(result).toBeTrue()
@@ -80,7 +80,7 @@ describe('AuthGuard', () => {
     let result: boolean | object | undefined
     const decision = guard.canActivate(protectedRoute(), state('/settings#security')) as Observable<boolean | object>
     decision.subscribe(value => { result = value })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(sessionSync.checkSession).toHaveBeenCalled()
@@ -94,14 +94,14 @@ describe('AuthGuard', () => {
     let result: boolean | object | undefined
     const decision = guard.canActivate(protectedRoute(), state('/settings')) as Observable<boolean | object>
     decision.subscribe(value => { result = value })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(result).toBeUndefined()
     expect(redirects.capture).not.toHaveBeenCalled()
 
     authenticate()
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(result).toBeTrue()
@@ -113,11 +113,11 @@ describe('AuthGuard', () => {
     let result: boolean | object | undefined
     const decision = guard.canActivate(protectedRoute(), state('/settings')) as Observable<boolean | object>
     decision.subscribe(value => { result = value })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     authState.set({ kind: 'session-expired' })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(result).toBeDefined()
@@ -129,12 +129,12 @@ describe('AuthGuard', () => {
     const decision = guard.canActivate(protectedRoute(), state('/settings')) as Observable<boolean | object>
     const next = jasmine.createSpy('guard decision')
     const subscription = decision.subscribe(next)
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
     subscription.unsubscribe()
 
     authState.set({ kind: 'session-expired' })
-    TestBed.flushEffects()
+    TestBed.tick()
     flushMicrotasks()
 
     expect(next).not.toHaveBeenCalled()
