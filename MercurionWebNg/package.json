@@ -47,7 +47,6 @@
     "@angular/core": "22.3.3",
     "@angular/forms": "22.3.3",
     "@angular/platform-browser": "22.3.3",
-    "@angular/platform-browser-dynamic": "22.3.3",
     "@angular/router": "22.3.3",
     "@apollo/client": "4.3.10",
     "@mercurion/rest-contracts": "1.0.0",
