@@ -1,6 +1,5 @@
 import { FingerprintDataWrapper } from '../../Models/auth/fingerprint.models'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { RouterTestingModule } from '@angular/router/testing'
 import { convertToParamMap, Router } from '@angular/router'
 import { of, Subject } from 'rxjs'
 
@@ -58,7 +57,7 @@ describe('SsoPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, SsoPageComponent],
+      imports: [SsoPageComponent],
       providers: [
         {
           provide: AuthSessionPersistenceService,

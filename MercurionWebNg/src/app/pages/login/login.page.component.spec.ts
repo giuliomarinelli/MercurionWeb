@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { RouterTestingModule } from '@angular/router/testing'
 import { LoginPageComponent } from './login.page.component'
 import { APP_CONFIG, createAppConfig } from '../../config/app-config'
 import { environment as developmentEnvironment } from '../../../environments/environment.development'
@@ -37,7 +36,7 @@ describe('LoginPageComponent', () => {
     facade.login.calls.reset()
     facade.login.and.returnValue(of({ kind: 'authenticated', initials: 'AB' }))
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, LoginPageComponent],
+      imports: [LoginPageComponent],
       providers: [
         { provide: APP_CONFIG, useValue: createAppConfig(developmentEnvironment) },
         { provide: AuthFacade, useValue: facade },

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { RouterTestingModule } from '@angular/router/testing'
 import { LoginSsoChooserComponent } from './login-sso-chooser.component'
 
 describe('LoginSsoChooserComponent', () => {
@@ -8,7 +7,7 @@ describe('LoginSsoChooserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, LoginSsoChooserComponent]
+      imports: [LoginSsoChooserComponent]
     }).compileComponents()
     fixture = TestBed.createComponent(LoginSsoChooserComponent)
     component = fixture.componentInstance
