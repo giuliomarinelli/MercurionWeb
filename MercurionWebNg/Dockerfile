@@ -35,8 +35,9 @@ FROM source AS build-test
 WORKDIR /workspace/MercurionWebNg
 RUN npm run build -- --configuration=testing
 
-FROM nginx:1.30.8-alpine3.24@sha256:6437a63b5c529f0e06162b3f593c0154cff6fa2ea0f94fd7c27928cb399e022d AS runtime
-RUN apk add --no-cache --upgrade zlib=1.4-r0 libxslt=1.1.43-r4
+FROM nginx:1.30.9-alpine3.24@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5 AS runtime
+RUN apk add --no-cache --upgrade zlib=1.4-r0 libxslt=1.1.43-r4 \
+    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32
 ARG BUILD_VERSION
 ARG BUILD_REVISION
 LABEL org.opencontainers.image.version=$BUILD_VERSION \
