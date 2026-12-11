@@ -1,8 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import { Title, Meta } from '@angular/platform-browser'
 import { LandingPage } from './landing.page'
-import httpErrorPages from './data/http-error-pages.json' assert { type: 'json' }
+import httpErrorPages from './data/http-error-pages.json' with { type: 'json' }
 import { HttpErrorPage } from './Models/http-error-page.model'
 import { LandingPageConfig } from './Models/landing-page.config.model'
 
@@ -10,6 +10,7 @@ import { LandingPageConfig } from './Models/landing-page.config.model'
   selector: '#factory',
   standalone: true,
   imports: [LandingPage],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <main
       class="absolute inset-0 z-50 grid min-h-full place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8 dark:bg-gray-950"

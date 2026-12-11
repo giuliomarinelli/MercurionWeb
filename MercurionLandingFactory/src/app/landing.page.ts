@@ -1,9 +1,10 @@
-import { Component, computed, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, Input } from '@angular/core'
 import { LandingPageConfig } from './Models/landing-page.config.model'
 
 @Component({
   selector: 'main',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="text-center">
       <p
