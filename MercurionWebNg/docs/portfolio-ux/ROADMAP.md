@@ -160,8 +160,8 @@ N1/N2/N3 restano identificativi di tracciamento, non rappresentano più l’ordi
 | B — Qualità del perimetro beta attivo | Ripresa dal blocco 13, verifica SMS con nuovo account Twilio INF-02, verifica log INF-03, UX residua, QA e review manuale | Evidenze aggiornate, QA fisica applicabile e difetti residui classificati; accessi alle feature rinviate ancora bloccati |
 | C — Integrazione beta | Merge del risultato corrente dopo autorizzazione | Modifiche integrate e verifiche del repository riuscite sul risultato integrato |
 | Rinviata — Feature e storage | Notebook, Synthesis e refactor object store/R2 | Ripresa esplicita, completamento dei flussi, verifiche proprie e regressione prima dell’abilitazione |
-| Piattaforma — UP-01 | Angular 20 → 21 → 22, inizialmente Zone.js e Karma | Tempistiche e criteri restano quelli della sezione UP-01, senza avviare la migrazione con questa revisione |
-| Piattaforma — UP-02 | Node.js 26 mantenendo NestJS 11 | UP-01 completata e validata, poi verifica e aggiornamento del runtime |
+| Piattaforma — UP-01 | Angular 20 → 21 → 22, inizialmente Zone.js e Karma | Implementato sul feature branch. Entrambe le major hanno superato la CI. [Confronto con il legacy](UP-01-REGRESSION.md) |
+| Piattaforma — UP-02 | Node.js 26 mantenendo NestJS 11 | Runtime 26.15.0 LTS con Nest 11.2.9 sul feature branch. [Evidenze](UP-01-REGRESSION.md) |
 | Chiusura finale | Prodotto completo e aggiornato | Review finale, regressione superata e demo/documentazione allineate al perimetro effettivamente disponibile |
 
 La reintegrazione dei branch feature nel branch corrente e il merge della beta sono passaggi distinti. Gli stati della roadmap non autorizzano automaticamente operazioni Git o abilitazioni delle feature.
@@ -906,7 +906,9 @@ Decisioni aggiornate il 22 ottobre 2026. Questa sezione registra il lavoro futur
 
 ### UP-01 — Migrazione ad Angular 22
 
-**Da affrontare a completamento dell’applicazione.** Il supporto LTS di Angular 20 termina il **28 novembre 2026**, secondo il [calendario ufficiale](https://angular.dev/reference/releases) consultato il 22 ottobre. Confrontare il completamento del prodotto con questa scadenza e sottoporre all’utente un eventuale conflitto di calendario.
+**Implementato, in review sul feature branch.** Il checkpoint Angular 22 su Node 22.24.0 ha superato il Required gate. [CI del checkpoint](https://github.com/giuliomarinelli/MercurionWeb/actions/runs/48753728250)
+
+Il supporto LTS di Angular 20 è terminato il **28 novembre 2026**. [Calendario ufficiale Angular](https://angular.dev/reference/releases)
 
 **Vincoli concordati:**
 
@@ -986,7 +988,9 @@ Le versioni seguenti sono pubblicate nel registro npm alla data indicata. Verifi
 
 ### UP-02 — Node.js 26 mantenendo NestJS 11
 
-**Prerequisito: UP-01 completata e validata.** Per decisione dell’utente del 22 ottobre 2026, attendere la migrazione ad Angular 22 prima di installare Node.js 26; l’obiettivo precedente di fine ottobre è superato. Mantenere **NestJS 11**, aggiornandone patch/minor e integrazioni compatibili quando necessario; NestJS 12 resta fuori da questo intervento.
+**Implementato, in review sul feature branch.** Dopo il Required gate di Angular 22 su Node 22.24.0, il commit `e82eec281` ha portato i quattro progetti a Node 26.15.0 LTS e npm 11.21.3 con NestJS 11.2.9. Le prove su Windows, Alpine e Debian e il confronto con la versione precedente sono nel [report di regressione](UP-01-REGRESSION.md).
+
+#### Piano concordato
 
 La sequenza concordata prevede di completare Angular 20 → 21 → 22 su Node 22.24.0, già adottato per l’audit. Avviare le prove del backend e del workspace su Node 26 dopo la convalida di Angular 22. [Matrice ufficiale Angular](https://angular.dev/reference/versions)
 

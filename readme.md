@@ -9,12 +9,12 @@ projects. The browser-facing local stack is intentionally exposed through the ng
 
 | Project | Ownership | Entry point and output |
 | --- | --- | --- |
-| `MercurionWebNg` | Angular 20 SPA; GraphQL client, browser UI and Socket.IO client | `src/main.ts`; `dist/mercurion_web_ng` |
+| `MercurionWebNg` | Angular 22 SPA with Zone.js, GraphQL and Socket.IO | `src/main.ts`; `dist/mercurion_web_ng` |
 | `MercurionWebNode` | NestJS 11/Fastify 5 API, GraphQL, REST, WebSocket gateway and NATS clients | `src/main.ts`; `dist` |
 | `packages/rest-contracts` | Versioned REST error/contract types shared by API and SPA | TypeScript package; `dist` |
 | `packages/socket-contracts` | Versioned Socket.IO event types and policy | TypeScript package; `dist` |
 | `MercurionData` | Standalone NestJS data service; not a root workspace member | Its own `src`, `dist`, lockfile and package scripts |
-| `MercurionLandingFactory` | Standalone Angular 21 SSR/static landing and error-page build | `src`, `dist/MercurionLandingFactory/browser` |
+| `MercurionLandingFactory` | Standalone Angular 22 SSR and prerendered error pages | `src`, `dist/MercurionLandingFactory/{browser,server}` |
 | [MercurionTox21](https://github.com/giuliomarinelli/MercurionTox21) | Mercurion inference, RDKit and PubChem component maintained in its own Git repository | From its repository root: `python -m main`; application artifact: inference-service container |
 
 `MercurionData` and `MercurionLandingFactory` are maintained projects but are not included in
