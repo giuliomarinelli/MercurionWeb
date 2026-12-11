@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import { buildInventory, validateCompatibility } from './check-rest-compatibility.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import ts from 'typescript';
+import { angularInterceptors, buildInventory, validateCompatibility } from './check-rest-compatibility.mjs';
 import { normalizeSourceText } from './rest-route-extraction.mjs';
 
 const windowsSourceText = "{\r\n  'X-Test': token\r\n}";
@@ -8,6 +13,45 @@ if (normalizeSourceText(windowsSourceText) !== normalizeSourceText(linuxSourceTe
     throw new Error('source-text normalization differs between CRLF and LF');
 }
 console.log('determinism check passed: CRLF and LF source text normalize identically');
+
+const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'mercurion-rest-interceptors-'));
+try {
+    const configPath = path.join(fixture, 'app.config.ts');
+    const servicePath = path.join(fixture, 'network-service.ts');
+    const features = 'withXhr(), withInterceptors([network]), fromDi()';
+    const provider = '{ multi: true, useClass: AuthInterceptor, provide: HTTP_INTERCEPTORS }';
+    const headersOnly = 'request.clone({ setHeaders: { authorization: "test" } })';
+    function inspect(httpFeatures = features, interceptedRequest = headersOnly, diProvider = provider) {
+        fs.writeFileSync(servicePath, `
+            import { HttpRequest as AngularRequest } from '@angular/common/http';
+            export const preserveNetwork = (request, next) => next(${interceptedRequest});
+        `);
+        fs.writeFileSync(configPath, `
+            import { provideHttpClient as client, withInterceptorsFromDi as fromDi,
+                HTTP_INTERCEPTORS, withInterceptors, withXhr } from '@angular/common/http';
+            import { preserveNetwork as network } from './network-service';
+            class AuthInterceptor {}
+            class UnusedInterceptor {}
+            const unused = [client(fromDi()), { provide: HTTP_INTERCEPTORS, useClass: UnusedInterceptor, multi: true }];
+            const lookalike = () => fromDi();
+            export const appConfig = { providers: [client(${httpFeatures}), ${diProvider}] };
+        `);
+        return angularInterceptors(ts.createProgram([configPath, servicePath], { noLib: true }), configPath);
+    }
+    assert.deepEqual(inspect(), ['AuthInterceptor', 'preserveNetwork']);
+    assert.deepEqual(inspect('fromDi(), withInterceptors([network])'), ['AuthInterceptor', 'preserveNetwork']);
+    assert.deepEqual(inspect(features, headersOnly, ''), ['preserveNetwork']);
+    assert.throws(() => inspect('withXhr()'), /Cannot verify Angular HttpClient/);
+    assert.throws(() => inspect('lookalike()'), /Cannot verify Angular HttpClient/);
+    assert.throws(() => inspect(features, headersOnly, provider.replace('true', 'false')), /multi: true/);
+    assert.throws(() => inspect('fromDi(), withInterceptors([unknownFn])'), /Cannot resolve registered Angular interceptor/);
+    assert.throws(() => inspect(features, 'request.clone({ url: "/changed" })'), /network-service\.ts:\d+ url/);
+    assert.throws(() => inspect(features, 'request.clone({ ...options })'), /unresolved clone option/);
+    assert.throws(() => inspect(features, 'new AngularRequest("GET", "/changed")'), /new HttpRequest/);
+    console.log('Angular HTTP registration checks passed for DI, functional interceptors and path mutations');
+} finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+}
 
 const baseline = buildInventory();
 validateCompatibility(baseline);

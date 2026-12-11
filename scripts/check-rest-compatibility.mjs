@@ -41,49 +41,102 @@ function sourceFiles() {
         && !file.endsWith('.d.ts'));
 }
 
-function interceptorUrlMutations() {
+function angularHttpImport(checker, expression) {
+    if (!expression || !ts.isIdentifier(expression)) return undefined;
+    const binding = checker.getSymbolAtLocation(expression)?.declarations?.find(ts.isImportSpecifier);
+    if (binding?.parent.parent.parent.moduleSpecifier.text === '@angular/common/http') {
+        return (binding.propertyName ?? binding.name).text;
+    }
+}
+
+function interceptorUrlMutations(checker, nodes) {
     const mutations = [];
-    for (const file of walk(interceptorRoot, (candidate) => candidate.endsWith('.interceptor.ts'))) {
-        const sourceFile = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+    for (const implementation of nodes) {
+        const sourceFile = implementation.getSourceFile();
+        const file = sourceFile.fileName;
         function visit(node) {
             if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
                 && node.expression.name.text === 'clone') {
-                const options = node.arguments[0];
+                const options = unwrap(node.arguments[0]);
                 if (options && ts.isObjectLiteralExpression(options)) {
                     for (const property of options.properties) {
-                        if (!property.name) continue;
-                        const name = property.name.getText(sourceFile).replace(/["']/g, '');
-                        if (name === 'url' || name === 'urlWithParams') {
+                        const name = property.name?.text;
+                        if (!name || name === 'url' || name === 'urlWithParams') {
                             const line = sourceFile.getLineAndCharacterOfPosition(property.getStart(sourceFile)).line + 1;
-                            mutations.push(`${relative(file)}:${line} ${name}`);
+                            mutations.push(`${relative(file)}:${line} ${name ?? 'unresolved clone option'}`);
                         }
                     }
+                } else if (options) {
+                    const line = sourceFile.getLineAndCharacterOfPosition(options.getStart(sourceFile)).line + 1;
+                    mutations.push(`${relative(file)}:${line} unresolved clone options`);
                 }
             }
-            if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'HttpRequest') {
+            if (ts.isNewExpression(node) && angularHttpImport(checker, node.expression) === 'HttpRequest') {
                 const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
                 mutations.push(`${relative(file)}:${line} new HttpRequest`);
             }
             ts.forEachChild(node, visit);
         }
-        visit(sourceFile);
+        visit(implementation);
     }
-    return mutations.sort(compareText);
+    return [...new Set(mutations)].sort(compareText);
 }
 
-function runtimeConfiguration(prefixConfiguration) {
-    const angularConfig = fs.readFileSync(angularConfigPath, 'utf8');
-    if (!/provideHttpClient\(\s*withInterceptorsFromDi\(\s*\)\s*\)/.test(angularConfig)) {
-        throw new Error(`Cannot verify Angular HttpClient/interceptor registration in ${relative(angularConfigPath)}.`);
+export function angularInterceptors(program, configPath, interceptorFiles = []) {
+    const checker = program.getTypeChecker();
+    const source = program.getSourceFile(configPath);
+    const configSymbol = source?.symbol && checker.getExportsOfModule(source.symbol)
+        .find(symbol => symbol.name === 'appConfig');
+    const providers = objectProperty(unwrap(configSymbol?.valueDeclaration?.initializer), 'providers');
+    if (!providers || !ts.isArrayLiteralExpression(providers)) {
+        throw new Error(`Cannot resolve appConfig.providers in ${relative(configPath)}.`);
     }
-    const configuredInterceptors = [...angularConfig.matchAll(/provide:\s*HTTP_INTERCEPTORS,\s*useClass:\s*([A-Za-z_$][\w$]*)/g)]
-        .map((match) => match[1])
-        .sort(compareText);
-    const urlMutations = interceptorUrlMutations();
+    const http = providers.elements.filter(node => ts.isCallExpression(node)
+        && angularHttpImport(checker, node.expression) === 'provideHttpClient');
+    if (http.length !== 1 || !http[0].arguments.some(node => ts.isCallExpression(node)
+        && angularHttpImport(checker, node.expression) === 'withInterceptorsFromDi')) {
+        throw new Error(`Cannot verify Angular HttpClient/interceptor registration in ${relative(configPath)}.`);
+    }
+    const implementations = new Set(interceptorFiles.map(file => program.getSourceFile(file)));
+    const names = [];
+    function register(reference, functional) {
+        let symbol = reference && ts.isIdentifier(reference) && checker.getSymbolAtLocation(reference);
+        if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+        const declaration = symbol?.valueDeclaration;
+        const implementation = declaration && ts.isVariableDeclaration(declaration) ? unwrap(declaration.initializer) : declaration;
+        if (!implementation || (functional
+            ? !(ts.isFunctionLike(implementation) && implementation.body)
+            : !ts.isClassDeclaration(implementation))) {
+            throw new Error(`Cannot resolve registered Angular interceptor ${reference?.getText() ?? '(missing)'} in ${relative(configPath)}.`);
+        }
+        names.push(symbol.name);
+        implementations.add(implementation);
+    }
+    for (const feature of http[0].arguments) {
+        const name = ts.isCallExpression(feature) && angularHttpImport(checker, feature.expression);
+        if (!name) throw new Error(`Cannot resolve HttpClient feature ${feature.getText()}.`);
+        if (name !== 'withInterceptors') continue;
+        const entries = feature.arguments[0];
+        if (!entries || !ts.isArrayLiteralExpression(entries)) throw new Error('Cannot resolve withInterceptors list.');
+        for (const entry of entries.elements) register(entry, true);
+    }
+    for (const provider of providers.elements) {
+        if (angularHttpImport(checker, objectProperty(provider, 'provide')) !== 'HTTP_INTERCEPTORS') continue;
+        if (objectProperty(provider, 'multi')?.kind !== ts.SyntaxKind.TrueKeyword) {
+            throw new Error('Angular HTTP_INTERCEPTORS registration requires multi: true.');
+        }
+        register(objectProperty(provider, 'useClass'), false);
+    }
+    const urlMutations = interceptorUrlMutations(checker, implementations);
     if (urlMutations.length > 0) {
         throw new Error(`Configured Angular interceptor path mutation requires explicit compatibility support: ${urlMutations.join(', ')}`);
     }
+    return names.sort(compareText);
+}
 
+function runtimeConfiguration(prefixConfiguration, program) {
+    const configuredInterceptors = angularInterceptors(program, angularConfigPath,
+        walk(interceptorRoot, file => file.endsWith('.interceptor.ts')));
     const nginx = fs.readFileSync(nginxPath, 'utf8');
     const escapedPrefix = prefixConfiguration.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const location = new RegExp(`location\\s+\\^~\\s+${escapedPrefix}/\\s*\\{([\\s\\S]*?)\\n\\s*\\}`).exec(nginx);
@@ -443,9 +496,8 @@ function extractCalls() {
         }
         visit(sourceFile);
     }
-    const sorted = calls.sort((left, right) => compareText(left.id, right.id));
-    Object.defineProperty(sorted, 'checker', { value: checker, enumerable: false });
-    return sorted;
+    calls.sort((left, right) => compareText(left.id, right.id));
+    return { calls, program };
 }
 
 function decoratorName(decorator) {
@@ -650,9 +702,10 @@ function validationCompatibility(serverBody) {
 
 export function buildInventory() {
     const prefixConfiguration = readPrefixConfiguration();
-    const runtime = runtimeConfiguration(prefixConfiguration);
+    const { calls, program } = extractCalls();
+    const checker = program.getTypeChecker();
+    const runtime = runtimeConfiguration(prefixConfiguration, program);
     const routes = readRoutes(prefixConfiguration);
-    const calls = extractCalls();
     for (const call of calls) {
         if (!call.path.startsWith(`${prefixConfiguration.prefix}/`)) {
             throw new Error(`${call.id}: Angular REST path ${call.path} does not use the effective ${prefixConfiguration.prefix}/ nginx/Nest prefix.`);
@@ -670,8 +723,8 @@ export function buildInventory() {
         const serverPathParameters = server?.parameters?.filter((parameter) => parameter.source === 'param') ?? [];
         const query = queryCompatibility(call.queryParameters, serverQueries);
         const pathParametersMatch = pathCompatibility(call.pathParameters, serverPathParameters);
-        const bodyContract = contractMetadata(calls.checker, call.bodyTypeObject, catalog);
-        const responseContract = contractMetadata(calls.checker, call.responseTypeObject, catalog);
+        const bodyContract = contractMetadata(checker, call.bodyTypeObject, catalog);
+        const responseContract = contractMetadata(checker, call.responseTypeObject, catalog);
         const serverBody = server?.parameters?.find((parameter) => parameter.source === 'body');
         const nestTypes = server ? nestTypeMetadata(server, nestContext, handlers, catalog) : undefined;
         const nestBody = nestTypes?.parameters.find((parameter) => parameter.source === 'body');

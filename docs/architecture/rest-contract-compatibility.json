@@ -10,7 +10,8 @@
         "AuthInterceptor",
         "ClientInstanceInterceptor",
         "ContractVersionInterceptor",
-        "CorrelationInterceptor"
+        "CorrelationInterceptor",
+        "preserveGraphqlNetworkFailure"
       ],
       "interceptorUrlMutations": []
     },
