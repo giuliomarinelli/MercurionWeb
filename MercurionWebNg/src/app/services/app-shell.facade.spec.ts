@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, ApplicationRef, Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, provideRouter, Router } from '@angular/router'
 import { filter, firstValueFrom } from 'rxjs'
@@ -9,7 +9,7 @@ import { SessionSyncService } from './session-sync.service'
 import { ScrollContextService } from './context/scroll-context.service'
 import { BrowserStorageRegistry, storageDescriptor } from './browser-storage-registry'
 
-@Component({ standalone: true, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, standalone: true, template: '' })
 class TestRouteComponent {}
 
 describe('AppShellFacade', () => {

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const outputDirectory = join(root, 'dist', 'mercurion-web-ng')
-const statsPath = join(outputDirectory, 'stats.json')
+const statsPath = join(outputDirectory, 'browser-stats.json')
 const reportPath = join(outputDirectory, 'bundle-gate-report.json')
 const initialBudget = 1_000_000
 const approvedCommonJs = new Set([

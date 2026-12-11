@@ -1,4 +1,4 @@
-import { Component, ElementRef } from '@angular/core'
+import { ChangeDetectionStrategy, Component, ElementRef } from '@angular/core'
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
@@ -7,6 +7,7 @@ import { ScrollContextService } from '../../../services/context/scroll-context.s
 import { ShellLayoutService } from '../../../services/context/shell-layout.service'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DocumentNavigationDirective],
   template: '<section mDocumentNavigation="qa"><header id="terms"><h1>Documento</h1></header><h2 id="topic">Argomento</h2></section>',
 })

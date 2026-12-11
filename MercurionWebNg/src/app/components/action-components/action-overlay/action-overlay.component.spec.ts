@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { DialogShellComponent } from '../../common/dialog-shell/dialog-shell.component'
@@ -8,7 +8,7 @@ import { ACTION_REGISTRY } from './action-overlay.registry'
 import type { ActiveActionScope } from '../../../Models/action/action-overlay.models'
 import { ActionOverlayContextService } from '../../../services/context/action-context/action-overlay-context.service'
 
-@Component({ selector: 'm-test-action', template: 'Azione caricata' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'm-test-action', template: 'Azione caricata' })
 class TestActionComponent {}
 
 describe('CollectionSaveOverlayComponent', () => {

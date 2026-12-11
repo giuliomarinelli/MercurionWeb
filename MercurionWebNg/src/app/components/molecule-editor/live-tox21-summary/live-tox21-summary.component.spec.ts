@@ -43,7 +43,7 @@ describe('LiveTox21SummaryComponent', () => {
     fixture.detectChanges()
     const button = fixture.debugElement.query(By.directive(Tooltip))
     const tooltip = button.injector.get(Tooltip)
-    expect(tooltip.tooltipEvent).toBe('focus')
+    expect(tooltip.tooltipEvent()).toBe('focus')
     button.nativeElement.click()
     tick(1)
     fixture.detectChanges()

@@ -2,31 +2,9 @@
   "version": 1,
   "patchDirectories": [
     "MercurionWebNg/patches",
-    "MercurionWebNode/patches",
-    "scripts/npm-compat/patches"
+    "MercurionWebNode/patches"
   ],
   "retainedPatches": [
-    {
-      "package": "pacote",
-      "resolvedVersion": "21.5.1",
-      "patchPath": "scripts/npm-compat/patches/pacote+21.5.1.patch",
-      "targetFiles": [
-        "node_modules/pacote/lib/dir.js",
-        "node_modules/pacote/lib/fetcher.js",
-        "node_modules/pacote/lib/util/tar-create-options.js"
-      ],
-      "owner": "Web platform",
-      "rationale": "Angular CLI 20 and 21 use pacote 21.5.1, which expects tar 7 streams. Both CLI installations resolve the security fixes in tar 8.",
-      "behavioralImpact": "Adapts archive creation and extraction to tar 8 and retains executable permissions for package binaries.",
-      "upstreamReference": "https://github.com/npm/pacote",
-      "removalDeadline": "2027-03-31",
-      "removalCondition": "Remove the patch and explicit tooling pins when both Angular CLI installations have dropped pacote or support tar 8 natively.",
-      "regressionTest": "scripts/npm-compat/test-pacote-tar.mjs",
-      "delta": {
-        "before": ["-      .then(files => tar.c(tarCreateOptions(this.package), files)"],
-        "after": ["+      .then(files => Readable.fromWeb(tar.c(tarCreateOptions(this.package), files))"]
-      }
-    },
     {
       "package": "@rdkit/rdkit",
       "resolvedVersion": "2024.3.5-1.0.0",
@@ -107,6 +85,12 @@
     }
   ],
   "removedPatches": [
+    {
+      "package": "pacote",
+      "historicalPatchPath": "scripts/npm-compat/patches/pacote+21.5.1.patch",
+      "removedAfter": "UP-01",
+      "reason": "Angular CLI 22 in both frontends no longer depends on pacote or its tar adapter."
+    },
     {
       "package": "minimatch",
       "historicalPatchPath": "MercurionWebNg/patches/minimatch+3.1.5.patch",

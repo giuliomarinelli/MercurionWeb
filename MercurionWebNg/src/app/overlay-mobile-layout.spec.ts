@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common'
-import { Component, signal, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { NEVER, of } from 'rxjs'
 import { AddMoleculesToCollectionComponent } from './components/action-components/add-molecules-to-collection/add-molecules-to-collection.component'
@@ -13,6 +13,7 @@ import { MoleculeCollectionItemService } from './services/graphql/molecule-colle
 import { MoleculeSearchService } from './services/graphql/molecule-search.service'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DialogShellComponent, AddMoleculesToCollectionComponent],
   template: `<m-dialog-shell [mounted]="true" [open]="true" panelVariant="action" backdropVariant="action" label="Add molecules"><m-add-molecules-to-collection /></m-dialog-shell>`
 })

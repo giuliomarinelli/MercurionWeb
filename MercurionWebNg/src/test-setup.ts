@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http'
+import { withXhr, provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZoneChangeDetection } from '@angular/core'
 import { getTestBed, TestBed } from '@angular/core/testing'
@@ -21,7 +21,7 @@ beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [
       provideZoneChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       provideHttpClientTesting(),
       provideRouter([]),
       {

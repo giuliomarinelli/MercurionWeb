@@ -95,10 +95,10 @@ import { SettingsSecurityFacade } from './settings-security.facade'
       }
     </div>
     <m-destructive-confirmation [open]="!!security.logoutConfirmation()"
-      [title]="security.logoutConfirmation()?.id === null ? 'Esci da tutte le sessioni?' : 'Termina questa sessione?'"
+      [title]="$safeNavigationMigration(security.logoutConfirmation()?.id) === null ? 'Esci da tutte le sessioni?' : 'Termina questa sessione?'"
       [subject]="security.logoutConfirmation()?.name ?? ''"
       [description]="security.logoutConfirmation()?.current ? 'Verrà chiusa anche la sessione attuale e dovrai accedere di nuovo. Eventuali modifiche non salvate potrebbero andare perse.' : 'Questo accesso verrà revocato. Per usarlo di nuovo sarà necessario effettuare il login.'"
-      [confirmLabel]="security.logoutConfirmation()?.id === null ? 'Termina tutte le sessioni' : 'Termina sessione'" [pending]="security.logoutPending()" [error]="security.logoutError()"
+      [confirmLabel]="$safeNavigationMigration(security.logoutConfirmation()?.id) === null ? 'Termina tutte le sessioni' : 'Termina sessione'" [pending]="security.logoutPending()" [error]="security.logoutError()"
       (cancelled)="security.cancelLogout()" (confirmed)="security.confirmLogout()" />
   `,
 })

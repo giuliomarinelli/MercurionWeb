@@ -1,9 +1,10 @@
-import { Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { SmoothResizeDirective, SmoothResizeState } from './smooth-resize.directive'
 import { ViewportRuntimeService } from '../../../services/context/viewport-runtime.service'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SmoothResizeDirective],
   template: '<div mSmoothResize style="width: 200px"><div [style.height.px]="height()"></div></div>'
 })
@@ -12,6 +13,7 @@ class ResizeHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SmoothResizeDirective],
   providers: [SmoothResizeState],
   template: `@if (mounted()) {

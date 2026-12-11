@@ -52,8 +52,8 @@ describe('SidenavComponent', () => {
     expect(root.querySelector('.m-navigation-toggle')?.getAttribute('aria-label')).toBe('Espandi sidebar')
     for (const node of fixture.debugElement.queryAll(By.directive(Tooltip))) {
       const tooltip = node.injector.get(Tooltip)
-      expect(tooltip.disabled).toBeFalse()
-      expect(tooltip.tooltipEvent).toBe('both')
+      expect(tooltip.tooltipDisabled()).toBeFalse()
+      expect(tooltip.tooltipEvent()).toBe('both')
       expect(node.nativeElement.getAttribute('aria-label')).toBeTruthy()
     }
     fixture.componentRef.setInput('desktop', false)

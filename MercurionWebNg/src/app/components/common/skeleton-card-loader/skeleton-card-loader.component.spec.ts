@@ -1,10 +1,10 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { CollectionCardComponent } from '../../molecule-detail/collection-card/collection-card.component'
 import { SkeletonCollectionCardComponent } from './skeleton-card-loader.component'
 
-@Component({ imports: [CollectionCardComponent, SkeletonCollectionCardComponent], template: `
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, imports: [CollectionCardComponent, SkeletonCollectionCardComponent], template: `
   <m-skeleton-collection-card [isReadonly]="readonly" />
   <m-collection-card [isReadonly]="readonly" [collection]="{ id: 'one', name: 'A very long collection name to preserve a stable row', itemsCount: 12, createdAt: '2026-01-01', updatedAt: '2026-01-01' }" />
 ` })

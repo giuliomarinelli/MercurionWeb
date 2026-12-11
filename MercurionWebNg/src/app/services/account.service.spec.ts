@@ -1,6 +1,6 @@
 import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { provideHttpClient } from '@angular/common/http'
+import { withXhr, provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { firstValueFrom } from 'rxjs'
 import { AccountService } from './account.service'
@@ -28,7 +28,7 @@ describe('AccountService provided-account-id cache', () => {
     activeSession = signal<AuthenticatedClientSession | null>(session('user-a', 'session-a'))
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         {
           provide: AuthStateStore,

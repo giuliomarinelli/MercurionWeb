@@ -26,7 +26,7 @@ import { PaginationController } from '../../services/pagination/pagination-contr
 import { TicketViewModel, toTicketViewModel } from '../../Models/graphql/help.view-models'
 import { TabsModule } from 'primeng/tabs'
 import { PrimeNG } from 'primeng/config'
-import Aura from '@primeuix/themes/aura'
+import { mercurionPrimeTheme } from '../../config/primeui-theme'
 import { TicketCardComponent } from '../../components/support/ticket-card/ticket-card.component'
 import { TicketCardSkeletonComponent } from '../../components/support/ticket-card-skeleton/ticket-card-skeleton.component'
 import { DomainInvalidationService } from '../../services/domain-invalidation.service'
@@ -231,7 +231,7 @@ export class HelpPageComponent implements OnInit, OnDestroy, AfterViewInit {
   totalItems = signal<number>(0)
 
   constructor() {
-    this.primeNG.setConfig({ theme: { preset: Aura, options: { darkModeSelector: '.dark' } } })
+    this.primeNG.setConfig({ theme: mercurionPrimeTheme })
     effect(() => {
       const ticketId = this.returnToTicket()
       const mounted = this.overlayContext.isMounted()

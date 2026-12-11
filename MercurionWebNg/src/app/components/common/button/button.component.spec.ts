@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { provideRouter, Router, RouterLink } from '@angular/router'
@@ -6,6 +6,7 @@ import { provideRouter, Router, RouterLink } from '@angular/router'
 import { ButtonComponent, ButtonSize, ButtonVariant } from './button.component'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [ButtonComponent],
   template: `
@@ -44,10 +45,11 @@ class HostComponent {
   target: RouterLink['target']
 }
 
-@Component({ standalone: true, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, standalone: true, template: '' })
 class DestinationComponent {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [ButtonComponent, RouterLink],
   template: `<m-button routerLink="/destination/42" [disabled]="disabled">Go</m-button>`,

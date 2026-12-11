@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http'
+import { withXhr, provideHttpClient } from '@angular/common/http'
 import {
   HttpTestingController,
   provideHttpClientTesting
@@ -15,7 +15,7 @@ describe('NotificationApiService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting()
       ]
     })

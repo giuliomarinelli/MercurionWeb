@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { provideHttpClient } from '@angular/common/http'
+import { withXhr, provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { AuthTransportService } from './auth-transport.service'
 
@@ -8,7 +8,7 @@ describe('AuthTransportService', () => {
   let http: HttpTestingController
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] })
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting()] })
     service = TestBed.inject(AuthTransportService)
     http = TestBed.inject(HttpTestingController)
   })

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { MoleculeSummaryCardComponent } from '../molecule-summary-card/molecule-summary-card.component'
 import { MoleculeViewerComponent } from '../../chem/molecule-viewer/molecule-viewer.component'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
@@ -25,10 +25,11 @@ describe('SkeletonMoleculeCardComponent', () => {
   })
 })
 
-@Component({ selector: 'm-molecule-viewer', template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'm-molecule-viewer', template: '' })
 class ViewerStub { readonly structure = input(''); readonly rendered = output<void>() }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SkeletonMoleculeCardComponent, MoleculeSummaryCardComponent],
   template: `
     <m-skeleton-molecule-card [compact]="compact" [removeAction]="removeAction" />

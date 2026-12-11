@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Reusable Angular image targets: production, staging and test.
 
 FROM node:22.24.0-alpine3.24 AS dependencies
@@ -18,7 +19,6 @@ RUN npm ci --ignore-scripts
 FROM dependencies AS source
 COPY scripts/build-identity.mjs scripts/build-identity.mjs
 COPY scripts/prepare-angular-assets.mjs scripts/prepare-angular-assets.mjs
-COPY scripts/npm-compat/patches scripts/npm-compat/patches
 COPY packages/rest-contracts packages/rest-contracts
 COPY packages/socket-contracts packages/socket-contracts
 COPY MercurionWebNg ./MercurionWebNg
@@ -26,15 +26,15 @@ RUN npm run postinstall
 
 FROM source AS build-production
 WORKDIR /workspace/MercurionWebNg
-RUN npm run build -- --configuration=production
+RUN --mount=type=secret,id=primeui_license,env=PRIMEUI_LICENSE_KEY npm run build -- --configuration=production
 
 FROM source AS build-staging
 WORKDIR /workspace/MercurionWebNg
-RUN npm run build -- --configuration=staging
+RUN --mount=type=secret,id=primeui_license,env=PRIMEUI_LICENSE_KEY npm run build -- --configuration=staging
 
 FROM source AS build-test
 WORKDIR /workspace/MercurionWebNg
-RUN npm run build -- --configuration=testing
+RUN --mount=type=secret,id=primeui_license,env=PRIMEUI_LICENSE_KEY npm run build -- --configuration=testing
 
 FROM nginx:1.30.9-alpine3.24@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5 AS runtime
 RUN apk add --no-cache --upgrade zlib=1.4-r0 libxslt=1.1.43-r4 \

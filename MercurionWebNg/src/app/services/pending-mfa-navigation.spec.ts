@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { ApplicationRef } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { NavigationEnd, provideRouter, Router } from '@angular/router'
@@ -7,7 +7,7 @@ import { AuthStateStore } from './auth-state.store'
 import { SessionSyncService } from './session-sync.service'
 import { ScrollContextService } from './context/scroll-context.service'
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class PublicTestPage {}
 
 describe('Public navigation with incomplete MFA', () => {

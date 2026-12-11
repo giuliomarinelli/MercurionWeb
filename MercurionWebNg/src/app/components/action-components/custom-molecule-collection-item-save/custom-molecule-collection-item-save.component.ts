@@ -90,9 +90,9 @@ import { validateCollectionName } from '../collection-picker/collection-rules'
                   @else if (propertiesError()) { <p class="save-help" role="status">Proprietà non disponibili. Puoi riprovare il calcolo oppure salvare senza questi valori.</p> }
                   @else {
                     <dl class="save-property-grid">
-                      <div><dt>Peso molecolare</dt><dd>{{ (properties()?.mwFreebase | number:'1.0-2') ?? 'N/D' }} <span>g/mol</span></dd></div>
-                      <div><dt>LogP</dt><dd>{{ (properties()?.alogp | number:'1.0-2') ?? 'N/D' }}</dd></div>
-                      <div><dt>Superficie polare</dt><dd>{{ (properties()?.psa | number:'1.0-2') ?? 'N/D' }} <span>Å²</span></dd></div>
+                      <div><dt>Peso molecolare</dt><dd>{{ ($safeNavigationMigration(properties()?.mwFreebase) | number:'1.0-2') ?? 'N/D' }} <span>g/mol</span></dd></div>
+                      <div><dt>LogP</dt><dd>{{ ($safeNavigationMigration(properties()?.alogp) | number:'1.0-2') ?? 'N/D' }}</dd></div>
+                      <div><dt>Superficie polare</dt><dd>{{ ($safeNavigationMigration(properties()?.psa) | number:'1.0-2') ?? 'N/D' }} <span>Å²</span></dd></div>
                       <div><dt>Accettori H (HBA)</dt><dd>{{ properties()?.hba ?? 'N/D' }}</dd></div>
                       <div><dt>Donatori H (HBD)</dt><dd>{{ properties()?.hbd ?? 'N/D' }}</dd></div>
                       <div><dt>Legami rotabili</dt><dd>{{ properties()?.rtb ?? 'N/D' }}</dd></div>

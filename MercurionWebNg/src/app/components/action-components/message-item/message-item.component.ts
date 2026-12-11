@@ -35,7 +35,7 @@ type AnyMsg = TicketMessage | ClientTicketMessage
               <path d="M320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64zM296 184L296 332.8L306.7 339.9L402.7 403.9L422.7 417.2L449.3 377.3C446.9 375.7 411.8 352.3 344 307.1L344 159.9L296 159.9L296 183.9z"/>
             </svg>
             <span>
-              {{ _msg()?.createdAt | date :'dd/MM/yyyy HH:mm:ss' }}
+              {{ $safeNavigationMigration(_msg()?.createdAt) | date :'dd/MM/yyyy HH:mm:ss' }}
             </span>
           </div>
         </div>
@@ -52,11 +52,11 @@ type AnyMsg = TicketMessage | ClientTicketMessage
           [ngClass]="bubbleClass()"
           role="article"
           tabindex="0"
-          [attr.aria-label]="(isSent() ? 'Messaggio inviato' : 'Messaggio ricevuto') + ' da ' + authorName() + ' il ' + (_msg()?.createdAt | date :'dd/MM/yyyy HH:mm:ss')"
+          [attr.aria-label]="(isSent() ? 'Messaggio inviato' : 'Messaggio ricevuto') + ' da ' + authorName() + ' il ' + ($safeNavigationMigration(_msg()?.createdAt) | date :'dd/MM/yyyy HH:mm:ss')"
         >
           <!-- contenuto HTML da quill -->
           <div class="max-w-none text-inherit [&_a]:underline [&_pre]:whitespace-pre-wrap [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-               [innerHTML]="_msg()?.contentHtml">
+               [innerHTML]="$safeNavigationMigration(_msg()?.contentHtml)">
           </div>
         </div>
       </div>

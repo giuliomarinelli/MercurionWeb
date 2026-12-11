@@ -1,9 +1,10 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { MoleculeCollectionItemCardComponent } from './molecule-collection-item-card.component'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MoleculeCollectionItemCardComponent],
   template: '<m-molecule-collection-item-card [molecule]="molecule" [i]="0" />'
 })

@@ -352,7 +352,7 @@ import { DialogScrollLockService } from '../dialog-shell/dialog-scroll-lock.serv
             <div
                 class="group truncate flex items-center w-full mb-2 pl-4 pr-6 py-4 gap-4 transition-colors duration-300 cursor-default border-slate-400/60 dark:border-slate-300 border-b-[0.5px] h-[52.5px]">
                 <ng-container [ngTemplateOutlet]="providerIcon"
-                    [ngTemplateOutletContext]="{ provider: providedAccountId()?.provider }" />
+                    [ngTemplateOutletContext]="{ provider: $safeNavigationMigration(providedAccountId()?.provider) }" />
                 <span class="min-w-0 flex-1 text-sm text-green-900 dark:text-dark-accent-primary font-medium truncate">{{
                     providedAccountId()?.accountId }}</span>
                 @if (mobile) {

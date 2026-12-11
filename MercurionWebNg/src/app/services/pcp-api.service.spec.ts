@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { provideHttpClient } from '@angular/common/http'
+import { withXhr, provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 
 import { PcpApiService } from './pcp-api.service'
@@ -8,7 +8,7 @@ describe('PcpApiService', () => {
   let service: PcpApiService
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] })
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting()] })
     service = TestBed.inject(PcpApiService)
   })
 

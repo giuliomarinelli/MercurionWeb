@@ -1,8 +1,9 @@
-import { Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ButtonPendingContentComponent } from './button-pending-content.component'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonPendingContentComponent],
   template: `<button><m-button-pending-content [pending]="pending()">Verifica</m-button-pending-content></button>`,
 })

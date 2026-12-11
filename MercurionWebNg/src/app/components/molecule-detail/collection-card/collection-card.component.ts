@@ -51,10 +51,10 @@ import { CollectionCardViewModel } from './collection-card.models'
               class="absolute inset-0 z-20"
               layout="card"
               [labelHidden]="true"
-              [label]="'Seleziona collezione ' + _collection()?.name"
+              [label]="'Seleziona collezione ' + $safeNavigationMigration(_collection()?.name)"
               [checked]="selected()"
               [disabled]="selectionDisabled()"
-              [ariaLabel]="'Seleziona collezione ' + _collection()?.name"
+              [ariaLabel]="'Seleziona collezione ' + $safeNavigationMigration(_collection()?.name)"
               (changed)="setSelected($event)"
             />
           }
@@ -96,7 +96,7 @@ import { CollectionCardViewModel } from './collection-card.models'
                   } @else {
                     <div
                       class="block text-base md:text-lg leading-6 md:leading-7 font-semibold text-slate-800 dark:text-slate-100 truncate"
-                      [title]="_collection()?.name"
+                      [title]="$safeNavigationMigration(_collection()?.name)"
                     >
                       {{ _collection()?.name }}
                     </div>
@@ -126,7 +126,7 @@ import { CollectionCardViewModel } from './collection-card.models'
                 <div class="flex flex-wrap items-start sm:items-center gap-4 sm:gap-3">
                   <span class="inline-flex items-center">
                     <svg class="size-3.5 mr-1.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v1H3V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1z"/><path d="M3 8h14v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/></svg>
-                    <span>{{ _collection()?.createdAt | date :'dd/MM/yyyy HH:mm:ss' }}</span>
+                    <span>{{ $safeNavigationMigration(_collection()?.createdAt) | date :'dd/MM/yyyy HH:mm:ss' }}</span>
                   </span>
                 </div>
 

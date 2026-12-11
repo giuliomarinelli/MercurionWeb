@@ -135,6 +135,8 @@ export default tseslint.config(
   {
     files: ['src/**/*.spec.ts'],
     rules: {
+      // Mutable Jasmine host components keep the eager checks they had before Angular 22.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': 'off'
     }

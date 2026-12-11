@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { utcInstantFromEpochMs } from '@mercurion/rest-contracts'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { of } from 'rxjs'
@@ -17,6 +17,7 @@ import { Router } from '@angular/router'
 import { SessionDTOExt } from './Models/account/account.models'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [HeaderComponent, FooterComponent, ButtonComponent, SessionCardComponent,
     MoleculeCollectionDetailToolbarComponent, SettingsContactPanelComponent],
   template: `

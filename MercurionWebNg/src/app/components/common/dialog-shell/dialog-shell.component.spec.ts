@@ -1,8 +1,9 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing'
 import { DialogShellComponent, DialogDismissalPolicy } from './dialog-shell.component'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [DialogShellComponent],
   template: `

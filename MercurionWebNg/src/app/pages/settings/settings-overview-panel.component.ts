@@ -224,7 +224,7 @@ import { SettingsAccountFacade } from './settings-account.facade'
       Informazioni sulla versione
     </h4>
     <p>Mercurion {{account.version()?.version}}</p>
-    <p class="text-xs">mercurion@{{breakHex(account.version()?.revision)}}</p>
+    <p class="text-xs">mercurion@{{breakHex($safeNavigationMigration(account.version()?.revision))}}</p>
 
   </div>
 

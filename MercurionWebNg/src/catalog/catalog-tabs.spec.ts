@@ -1,7 +1,32 @@
 import { TestBed } from '@angular/core/testing'
+import { providePrimeNG } from 'primeng/config'
+import { mercurionPrimeTheme } from '../app/config/primeui-theme'
 import { CatalogComponent } from './catalog.component'
 
 describe('Catalog tab navigation', () => {
+  it('retains the tab hit area and underline in both catalog themes', async () => {
+    TestBed.configureTestingModule({
+      imports: [CatalogComponent],
+      providers: [providePrimeNG({ theme: mercurionPrimeTheme })],
+    })
+    const fixture = TestBed.createComponent(CatalogComponent)
+    const root: HTMLElement = fixture.nativeElement
+    for (const dark of [false, true]) {
+      fixture.componentInstance.darkTheme.set(dark)
+      fixture.detectChanges()
+      await fixture.whenStable()
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      const tab = root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!
+      const style = getComputedStyle(tab)
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+      expect(parseFloat(style.paddingBlockStart)).toBe(rem)
+      expect(parseFloat(style.paddingInlineStart)).toBe(1.125 * rem)
+      expect(style.borderBottomWidth).toBe('1px')
+      expect(parseFloat(style.lineHeight)).toBe(1.5 * rem)
+      expect(tab.offsetHeight).toBe(Math.round(3.5 * rem + 1))
+    }
+  })
+
   it('moves focus past disabled tabs and activates the associated panel with Enter', async () => {
     TestBed.configureTestingModule({ imports: [CatalogComponent] })
     const fixture = TestBed.createComponent(CatalogComponent)

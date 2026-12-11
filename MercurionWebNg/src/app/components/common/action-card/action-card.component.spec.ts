@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ActionCardComponent } from './action-card.component'
@@ -6,6 +6,7 @@ import { ActionFooterComponent } from '../action-footer/action-footer.component'
 import { DialogShellComponent } from '../dialog-shell/dialog-shell.component'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [ActionCardComponent, ActionFooterComponent],
   template: `
@@ -27,6 +28,7 @@ class HostComponent {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
   imports: [ActionCardComponent, ActionFooterComponent, DialogShellComponent],
   template: `

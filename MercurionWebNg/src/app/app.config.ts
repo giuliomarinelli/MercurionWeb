@@ -1,8 +1,10 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core'
 import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router'
 import { routes } from './app.routes'
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http'
+import { withXhr, HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http'
 import { APP_BASE_HREF } from '@angular/common'
+import { providePrimeNG } from 'primeng/config'
+import { primeUiLicense } from './config/primeui-license'
 import { AuthInterceptor } from './interceptors/auth.interceptor'
 import { AuthFallbackInterceptor } from './interceptors/auth-fallback.interceptor'
 import { CorrelationInterceptor } from './interceptors/correlation.interceptor'
@@ -14,6 +16,7 @@ import { preserveGraphqlNetworkFailure } from './services/graphql/graphql-networ
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
+    providePrimeNG({ license: primeUiLicense }),
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -21,7 +24,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       })
     ),
-    provideHttpClient(withInterceptors([preserveGraphqlNetworkFailure]), withInterceptorsFromDi()),
+    provideHttpClient(withXhr(), withInterceptors([preserveGraphqlNetworkFailure]), withInterceptorsFromDi()),
     {
       provide: APP_BASE_HREF,
       useValue: '/'
