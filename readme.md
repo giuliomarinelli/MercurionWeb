@@ -27,8 +27,8 @@ work on Tox21 requires a separate explicit task in its repository.
 
 ## Prerequisites
 
-- Node.js `22.24.0` and npm `10.9.9` for root workspace development, CI and Docker builds.
-  The Nest runtime image has a separate digest pin for Node.js `22.23.4` on Alpine 3.24.
+- Node.js `26.15.0` LTS and its bundled npm `11.21.3` for root workspace development and CI.
+  Angular and Nest builds use the same digest-pinned Node image on Alpine 3.24 as the Nest runtime.
 - Docker Desktop for PostgreSQL/pgvector, Redis, NATS, Meilisearch and nginx.
 - Python and the Tox21 dependencies when exercising inference. Create the virtualenv in
   that repository using its README; `.venv` is local and is not checked in.
@@ -39,6 +39,18 @@ work on Tox21 requires a separate explicit task in its repository.
   is authoritative.
 
 ## Install and configure
+
+With nvm-windows, install Node once with `nvm install 26.15.0 64`. To select it
+only in the current Mercurion PowerShell session, prepend its directory to `PATH`:
+
+```powershell
+$mercurionNode = Join-Path $env:NVM_HOME 'v26.15.0'
+$env:Path = "$mercurionNode;$env:Path"
+node --version
+npm.cmd --version
+```
+
+The expected output is `v26.15.0` and `11.21.3`. Closing the terminal ends this selection.
 
 ```bash
 npm install

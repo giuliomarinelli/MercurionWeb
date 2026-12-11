@@ -9,10 +9,11 @@ const targets = {
   'MercurionWebNode/Dockerfile': ['production', 'staging', 'test'],
 };
 
+const nodeImage = 'node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392';
 const requiredToolchain = [
-  'FROM node:22.24.0-alpine3.24 AS',
-  'test "$(node --version)" = "v22.24.0"',
-  'test "$(npm --version)" = "10.9.9"',
+  `FROM ${nodeImage} AS dependencies`,
+  'test "$(node --version)" = "v26.15.0"',
+  'test "$(npm --version)" = "11.21.3"',
 ];
 
 const runtimeUsers = {
@@ -37,6 +38,9 @@ for (const filename of dockerfiles) {
     throw new Error(`${filename} does not copy the canonical lockfile`);
   }
   const runtimeFamily = filename.includes('MercurionWebNg') ? 'angular' : 'nest';
+  if (runtimeFamily === 'nest' && !source.includes(`FROM ${nodeImage} AS runtime`)) {
+    throw new Error(`${filename} must use the pinned Node image for the runtime`);
+  }
   const expectedUser = runtimeUsers[runtimeFamily];
   if (!source.includes(`USER ${expectedUser}`)) {
     throw new Error(`${filename} must declare runtime user ${expectedUser}`);

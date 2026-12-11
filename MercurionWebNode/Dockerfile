@@ -1,6 +1,6 @@
 # Reusable Nest image targets: production, staging and test.
 
-FROM node:22.24.0-alpine3.24 AS dependencies
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS dependencies
 WORKDIR /workspace
 ARG BUILD_REVISION
 ENV BUILD_REVISION=$BUILD_REVISION
@@ -12,7 +12,7 @@ RUN apk add --no-cache \
   python3 \
   make \
   g++
-RUN test "$(node --version)" = "v22.24.0" && test "$(npm --version)" = "10.9.9"
+RUN test "$(node --version)" = "v26.15.0" && test "$(npm --version)" = "11.21.3"
 
 COPY package.json package-lock.json ./
 COPY MercurionWebNg/package.json MercurionWebNg/package.json
@@ -82,7 +82,7 @@ RUN rm -rf node_modules && \
   npm ci --workspace mercurion_web_node --include-workspace-root=false --omit=dev --ignore-scripts && \
   npm rebuild argon2 --omit=dev
 
-FROM node:22.24.0-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 AS runtime
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS runtime
 RUN apk add --no-cache --upgrade zlib=1.4-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
     busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32
 WORKDIR /usr/src/app

@@ -73,7 +73,7 @@ collegate allo stesso segmento.
 | --- | --- | --- |
 | Host Windows | Windows 11 Pro con Hyper-V e virtualizzazione firmware attiva | `Get-VMHost` da terminale amministrativo |
 | Host, terminale ordinario | Windows PowerShell **5.1 a 64 bit** | `$PSVersionTable`; `[Environment]::Is64BitProcess` |
-| Host | Git, Python 3.11+ (baseline storica 3.12; i moduli di recupero usano `tomllib`), Node 22.16.0/npm 10.9.2 osservati nella baseline | `git --version`; `python --version`; `node --version`; `npm --version` |
+| Host | Git, Python 3.11+ (baseline storica 3.12; i moduli di recupero usano `tomllib`), Node 26.15.0 LTS con npm 11.21.3 per gli strumenti del checkout MercurionWeb | `git --version`; `python --version`; `node --version`; `npm --version` |
 | Host | OpenSSH Client (`ssh.exe`, `scp.exe`, `ssh-keygen.exe`) e `curl.exe` | `Get-Command ssh.exe,scp.exe,ssh-keygen.exe,curl.exe`; `curl.exe --version` |
 | Host build | Docker Desktop con engine Linux e contesto `desktop-linux` | `docker --context desktop-linux version`; `docker --context desktop-linux buildx version` |
 | Host CI | GitHub CLI autenticata a un account autorizzato | `gh --version`; `gh api user --jq .login` |

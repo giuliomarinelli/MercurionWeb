@@ -29,8 +29,8 @@ baseline and must not be deleted or regenerated while preparing it.
 The supported baseline toolchain is:
 
 ```text
-Node.js 22.24.0
-npm 10.9.9
+Node.js 26.15.0 LTS
+npm 11.21.3
 ```
 
 The root and member package manifests declare this toolchain. GitHub Actions

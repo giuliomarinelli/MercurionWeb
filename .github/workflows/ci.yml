@@ -33,8 +33,8 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: 22.24.0
-  NPM_VERSION: 10.9.9
+  NODE_VERSION: 26.15.0
+  NPM_VERSION: 11.21.3
 
 jobs:
   plan:
@@ -151,11 +151,14 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Record exact SHA and toolchain
+      - name: Record and verify exact SHA and toolchain
+        shell: bash
         run: |
           git rev-parse HEAD
           node --version
           npm --version
+          test "$(node --version)" = "v$NODE_VERSION"
+          test "$(npm --version)" = "$NPM_VERSION"
 
       - name: Install workspace dependencies
         run: npm ci

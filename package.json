@@ -2,10 +2,10 @@
   "name": "mercurion-web-workspace",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "npm@10.9.9",
+  "packageManager": "npm@11.21.3",
   "engines": {
-    "node": "22.24.0",
-    "npm": "10.9.9"
+    "node": "26.15.0",
+    "npm": "11.21.3"
   },
   "workspaces": [
     "MercurionWebNg",

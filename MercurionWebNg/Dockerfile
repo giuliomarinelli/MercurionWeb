@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 # Reusable Angular image targets: production, staging and test.
 
-FROM node:22.24.0-alpine3.24 AS dependencies
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS dependencies
 WORKDIR /workspace
 ARG BUILD_REVISION
 ENV BUILD_REVISION=$BUILD_REVISION
 
-RUN test "$(node --version)" = "v22.24.0" && test "$(npm --version)" = "10.9.9"
+RUN test "$(node --version)" = "v26.15.0" && test "$(npm --version)" = "11.21.3"
 
 COPY package.json package-lock.json ./
 COPY MercurionWebNg/package.json MercurionWebNg/package.json
