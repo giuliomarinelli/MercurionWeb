@@ -17,13 +17,13 @@
     "test:e2e:critical": "playwright test --project=critical",
     "test:e2e:critical:report": "playwright test --project=critical --reporter=line",
     "test:e2e:system": "playwright test --project=system",
-    "postinstall": "npm run build --workspace @mercurion/rest-contracts && npm run build --workspace @mercurion/socket-contracts && patch-package --patch-dir MercurionWebNg/patches --error-on-fail && patch-package --patch-dir MercurionWebNode/patches --error-on-fail",
+    "postinstall": "npm run build --workspace @mercurion/rest-contracts && npm run build --workspace @mercurion/socket-contracts && patch-package --patch-dir MercurionWebNg/patches --error-on-fail && patch-package --patch-dir MercurionWebNode/patches --error-on-fail && patch-package --patch-dir scripts/npm-compat/patches --error-on-fail",
     "autonomous:plan": "node docs/autonomous-development/tools/plan-dependency-graph.mjs --json",
     "autonomous:assert-finalizable": "node docs/autonomous-development/tools/assert-session-finalizable.mjs",
     "ci:docs": "node scripts/check-documentation.mjs",
     "ci:dependencies": "node scripts/check-dependency-policy.mjs && node scripts/test-dependency-policy-negative.mjs && node scripts/test-deepmerge-security.mjs",
     "ci:supply-chain": "npm run build:identity && node scripts/check-supply-chain.mjs --self-test && node scripts/test-container-vulnerability-policy.mjs && node scripts/check-supply-chain.mjs",
-    "ci:patches": "node scripts/check-patch-lifecycle.mjs && node scripts/test-rdkit-patch-regression.mjs && node scripts/test-mailer-nodemailer10-patch-regression.mjs && node scripts/test-patch-lifecycle-negative.mjs",
+    "ci:patches": "node scripts/check-patch-lifecycle.mjs && node scripts/test-rdkit-patch-regression.mjs && node scripts/test-mailer-nodemailer10-patch-regression.mjs && node scripts/test-karma-filesystem-patch-regression.mjs && node scripts/npm-compat/test-pacote-tar.mjs && node scripts/test-patch-lifecycle-negative.mjs",
     "build:identity": "node scripts/build-identity.mjs",
     "ci:build-identity": "npm run build:identity && node scripts/check-build-identity.mjs && node scripts/test-build-identity-negative.mjs",
     "ci:validate:autonomous": "node .github/scripts/classify-ci.mjs --self-test && node docs/autonomous-development/tools/plan-dependency-graph.mjs --self-test && node docs/autonomous-development/tools/plan-dependency-graph.mjs --check && node docs/autonomous-development/tools/assert-session-finalizable.mjs --self-test && node docs/autonomous-development/tools/validate-cli-runner.mjs && node docs/autonomous-development/tools/validate-recipes.mjs",
@@ -113,6 +113,7 @@
   "devDependencies": {
     "@playwright/test": "1.55.1",
     "jscpd": "4.0.5",
+    "pacote": "21.5.1",
     "patch-package": "8.0.1",
     "rxjs": "7.8.1"
   },
@@ -124,15 +125,14 @@
     "karma": {
       "body-parser": {
         "qs": "6.16.2"
-      }
+      },
+      "rimraf": "6.1.4"
     },
     "@hono/node-server": "2.1.6",
     "@graphql-tools/utils": "12.1.0",
-    "glob@>=9": "14.0.4",
-    "minimatch@>=7": "11.0.5",
-    "@nestjs/graphql": {
-      "ws": "8.21.3"
-    },
+    "glob": "14.0.9",
+    "minimatch@>=7": "11.0.12",
+    "css-what": "8.1.0",
     "editorconfig": "3.0.2",
     "graphql-jit": {
       "fast-json-stringify": {
@@ -140,16 +140,15 @@
       }
     },
     "mailparser": "3.9.32",
-    "mercurius": {
-      "ws": "8.21.3"
-    },
     "nodemailer": "10.5.0",
     "minimatch@3.1.5": {
       "brace-expansion": "1.1.21"
     },
-    "subscriptions-transport-ws": {
-      "ws": "8.21.3"
+    "ws": "8.23.2",
+    "@npmcli/run-script": {
+      "node-gyp": "13.2.0"
     },
+    "tar@7": "8.1.7",
     "test-exclude": "8.0.0"
   }
 }

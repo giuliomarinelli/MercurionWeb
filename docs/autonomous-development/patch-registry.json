@@ -2,9 +2,31 @@
   "version": 1,
   "patchDirectories": [
     "MercurionWebNg/patches",
-    "MercurionWebNode/patches"
+    "MercurionWebNode/patches",
+    "scripts/npm-compat/patches"
   ],
   "retainedPatches": [
+    {
+      "package": "pacote",
+      "resolvedVersion": "21.5.1",
+      "patchPath": "scripts/npm-compat/patches/pacote+21.5.1.patch",
+      "targetFiles": [
+        "node_modules/pacote/lib/dir.js",
+        "node_modules/pacote/lib/fetcher.js",
+        "node_modules/pacote/lib/util/tar-create-options.js"
+      ],
+      "owner": "Web platform",
+      "rationale": "Angular CLI 20 and 21 use pacote 21.5.1, which expects tar 7 streams. Both CLI installations resolve the security fixes in tar 8.",
+      "behavioralImpact": "Adapts archive creation and extraction to tar 8 and retains executable permissions for package binaries.",
+      "upstreamReference": "https://github.com/npm/pacote",
+      "removalDeadline": "2027-03-31",
+      "removalCondition": "Remove the patch and explicit tooling pins when both Angular CLI installations have dropped pacote or support tar 8 natively.",
+      "regressionTest": "scripts/npm-compat/test-pacote-tar.mjs",
+      "delta": {
+        "before": ["-      .then(files => tar.c(tarCreateOptions(this.package), files)"],
+        "after": ["+      .then(files => Readable.fromWeb(tar.c(tarCreateOptions(this.package), files))"]
+      }
+    },
     {
       "package": "@rdkit/rdkit",
       "resolvedVersion": "2024.3.5-1.0.0",
@@ -27,6 +49,34 @@
         "after": [
           "+    function (moduleArg = {}) {",
           "+      var moduleRtn;"
+        ]
+      }
+    },
+    {
+      "package": "karma",
+      "resolvedVersion": "6.4.4",
+      "patchPath": "MercurionWebNg/patches/karma+6.4.4.patch",
+      "targetFiles": [
+        "node_modules/karma/lib/completion.js",
+        "node_modules/karma/lib/file-list.js",
+        "node_modules/karma/lib/init.js",
+        "node_modules/karma/lib/temp_dir.js"
+      ],
+      "owner": "Angular testing",
+      "rationale": "Karma 6.4.4 reads glob 7 internals and calls the callback interfaces of glob and rimraf. The workspace pins current versions of both dependencies for security updates.",
+      "behavioralImpact": "Preserves Karma file discovery, modification times, shell completion and browser temporary-directory cleanup.",
+      "upstreamReference": "https://github.com/karma-runner/karma/blob/v6.4.4/package.json",
+      "removalDeadline": "2027-03-31",
+      "removalCondition": "Remove when the selected Karma release supports the workspace glob and rimraf versions through their public interfaces.",
+      "regressionTest": "scripts/test-karma-filesystem-patch-regression.mjs",
+      "delta": {
+        "before": [
+          "-const Glob = require('glob').Glob",
+          "-    rimraf(path, done)"
+        ],
+        "after": [
+          "+const { globSync } = require('glob')",
+          "+    rimraf(path).then(() => done(null), done)"
         ]
       }
     },

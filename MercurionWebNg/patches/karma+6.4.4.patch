@@ -1,0 +1,128 @@
+diff --git a/node_modules/karma/lib/completion.js b/node_modules/karma/lib/completion.js
+--- a/node_modules/karma/lib/completion.js
++++ b/node_modules/karma/lib/completion.js
+@@ -1,6 +1,7 @@
+ 'use strict'
+
+-const glob = require('glob')
++const { glob } = require('glob')
++const { normalizeWinPath } = require('./helper')
+
+ const CUSTOM = ['']
+ const BOOLEAN = false
+@@ -51,16 +52,19 @@
+     })
+ }
+
+-function sendCompletionFiles (env) {
+-  glob(env.last + '*', { mark: true, nocase: true }, (err, files) => {
+-    if (err) return console.error(err)
++async function sendCompletionFiles (env) {
++  try {
++    const matches = await glob(normalizeWinPath(env.last) + '*', { mark: true, nocase: true })
++    const files = matches.map(normalizeWinPath).sort((a, b) => a.localeCompare(b, 'en'))
+
+     if (files.length === 1 && files[0].endsWith('/')) {
+-      sendCompletionFiles({ last: files[0] })
++      return sendCompletionFiles({ last: files[0] })
+     } else {
+       console.log(files.join('\n'))
+     }
+-  })
++  } catch (err) {
++    console.error(err)
++  }
+ }
+
+ function complete (env) {
+diff --git a/node_modules/karma/lib/file-list.js b/node_modules/karma/lib/file-list.js
+--- a/node_modules/karma/lib/file-list.js
++++ b/node_modules/karma/lib/file-list.js
+@@ -2,7 +2,7 @@
+
+ const { promisify } = require('util')
+ const mm = require('minimatch')
+-const Glob = require('glob').Glob
++const { globSync } = require('glob')
+ const fs = require('graceful-fs')
+ const statAsync = promisify(fs.stat.bind(fs))
+ const pathLib = require('path')
+@@ -68,10 +68,16 @@
+           return
+         }
+
+-        const mg = new Glob(pathLib.normalize(pattern), { cwd: '/', follow: true, nodir: true, sync: true })
+-
+-        const files = mg.found
+-          .filter((path) => {
++        const matches = globSync(helper.normalizeWinPath(pathLib.normalize(pattern)), {
++          cwd: '/', follow: true, nodir: true, nocase: false, stat: true, withFileTypes: true
++        }).map((entry) => {
++          const path = helper.normalizeWinPath(entry.fullpath())
++          const mtime = entry.realpathCached()?.mtime ?? entry.mtime
++          return new File(path, mtime, nocache, type, isBinary)
++        }).sort((a, b) => a.path.localeCompare(b.path, 'en'))
++
++        const files = matches
++          .filter(({ path }) => {
+             if (this._findExcluded(path)) {
+               log.debug(`Excluded file "${path}"`)
+               return false
+@@ -82,7 +88,6 @@
+               return true
+             }
+           })
+-          .map((path) => new File(path, mg.statCache[path].mtime, nocache, type, isBinary))
+
+         if (nocache) {
+           log.debug(`Not preprocessing "${pattern}" due to nocache`)
+@@ -92,7 +97,7 @@
+
+         this.buckets.set(pattern, files)
+
+-        if (_.isEmpty(mg.found)) {
++        if (_.isEmpty(matches)) {
+           log.warn(`Pattern "${pattern}" does not match any file.`)
+         } else if (_.isEmpty(files)) {
+           log.warn(`All files matched by "${pattern}" were excluded or matched by prior matchers.`)
+diff --git a/node_modules/karma/lib/init.js b/node_modules/karma/lib/init.js
+--- a/node_modules/karma/lib/init.js
++++ b/node_modules/karma/lib/init.js
+@@ -2,7 +2,7 @@
+
+ const readline = require('readline')
+ const path = require('path')
+-const glob = require('glob')
++const { globSync } = require('glob')
+ const mm = require('minimatch')
+ const exec = require('child_process').exec
+
+@@ -60,7 +60,7 @@
+ }
+
+ function validatePattern (pattern) {
+-  if (!glob.sync(pattern).length) {
++  if (!globSync(helper.normalizeWinPath(pattern), { nocase: false }).length) {
+     log.warn('There is no file matching this pattern.\n')
+   }
+ }
+diff --git a/node_modules/karma/lib/temp_dir.js b/node_modules/karma/lib/temp_dir.js
+--- a/node_modules/karma/lib/temp_dir.js
++++ b/node_modules/karma/lib/temp_dir.js
+@@ -2,7 +2,7 @@
+
+ const path = require('path')
+ const fs = require('graceful-fs')
+-const rimraf = require('rimraf')
++const { rimraf } = require('rimraf')
+ const log = require('./logger').create('temp-dir')
+
+ const TEMP_DIR = require('os').tmpdir()
+@@ -26,6 +26,6 @@
+
+   remove (path, done) {
+     log.debug(`Cleaning temp dir ${path}`)
+-    rimraf(path, done)
++    rimraf(path).then(() => done(null), done)
+   }
+ }
