@@ -16,10 +16,23 @@ npm run start
 npm run build
 npm run watch
 npm run test
+npm run test:ssr
 npm run serve:ssr:MercurionLandingFactory
 ```
 
-The build writes browser/server output below `dist/MercurionLandingFactory`. The local
-development nginx compose configuration mounts the browser output for edge error pages.
+During `npm run build`, the `prebuild` script (`node _.js`) generates
+`prerender-routes.txt` from the error codes in `src/app/data/http-error-pages.json`.
+Angular prerenders the routes in that file and writes the browser and server bundles under
+`dist/MercurionLandingFactory`. The static root entry in `public/index.html` redirects to
+`/404` when the browser directory is served on its own. The final `node __.mjs` step adjusts relative asset URLs
+in the rendered HTML for the nginx edge error pages.
+
+`npm run test:ssr` builds and checks the generated server on loopback. It accepts
+`localhost` and `127.0.0.1` by default. Set Angular's `NG_ALLOWED_HOSTS` to a
+comma-separated list when serving additional hostnames. On this server, `/404` and
+unknown single-segment codes return the Italian 404 page with HTTP 200. Unmatched
+multi-segment URLs return HTTP 404. The nginx edge serves the static error page with
+the status of the original request.
+
 This project has no API credentials; server configuration for MercurionWeb remains owned by
 `MercurionWebNode`.

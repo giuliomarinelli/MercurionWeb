@@ -16,9 +16,9 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "prerender": {
-              "discoverRoutes": false,
-              "routesFile": "prerender-routes.txt"
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": ["localhost", "127.0.0.1"]
             },
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",

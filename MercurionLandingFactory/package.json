@@ -4,9 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "prebuild": "node _.js",
     "build": "ng build && node __.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ssr": "npm run build && node --test test/ssr.test.mjs",
     "serve:ssr:MercurionLandingFactory": "node dist/MercurionLandingFactory/server/server.mjs"
   },
   "prettier": {

@@ -1,4 +1,6 @@
 *.graphql text eol=lf
 MercurionWebNg/src/app/generated/*.ts text eol=lf
+MercurionLandingFactory/prerender-routes.txt text eol=lf
+MercurionLandingFactory/public/index.html text eol=lf
 scripts/infrastructure/*.sh text eol=lf
 deployment/local-vm/operational/*.sh text eol=lf

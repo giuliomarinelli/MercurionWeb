@@ -16,8 +16,12 @@ const routes = codes.map((code) => `/${code}`)
 
 // Scriviamo il file di testo, una route per riga
 const outPath = path.resolve(process.cwd(), 'prerender-routes.txt')
+const content = routes.join('\n') + '\n'
+const current = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : ''
 
-fs.writeFileSync(outPath, routes.join('\n') + '\n', 'utf8')
+if (current.replace(/\r\n/g, '\n') !== content) {
+  fs.writeFileSync(outPath, content, 'utf8')
+}
 
 console.log('Generated prerender-routes.txt with routes:')
 console.log(routes)
