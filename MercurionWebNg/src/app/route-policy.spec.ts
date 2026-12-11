@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing'
+import { provideRouter, Router } from '@angular/router'
 import { routes } from './app.routes'
 import { AuthGuard } from './guards/auth.guard'
 import { routePolicyOf, RouteAccess, RouteShell } from './route-policy'
@@ -65,8 +67,25 @@ describe('route policy metadata', () => {
     }
   })
 
-  it('requires authentication for the button playground', () => {
-    const route = routes.find(candidate => candidate.path === 'btn-playground')
-    expect(route?.canActivate).toContain(AuthGuard)
+  it('delegates each protected navigation to AuthGuard and respects denial', async () => {
+    const guard = jasmine.createSpyObj<AuthGuard>('AuthGuard', ['canActivate'])
+    guard.canActivate.and.returnValue(false)
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: AuthGuard, useValue: guard }]
+    })
+    const router = TestBed.inject(Router)
+
+    for (const route of routes) {
+      if (route.redirectTo !== undefined || routePolicyOf(route).access !== 'authenticated') continue
+      const path = route.path!
+      const url = `/${path.replace(/:[^/]+/g, 'test-id')}?tab=details`
+      guard.canActivate.calls.reset()
+
+      expect(await router.navigateByUrl(url)).withContext(path).toBeFalse()
+      expect(guard.canActivate).withContext(path).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ routeConfig: jasmine.objectContaining({ path }) }),
+        jasmine.objectContaining({ url })
+      )
+    }
   })
 })
