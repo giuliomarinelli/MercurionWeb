@@ -959,18 +959,51 @@ Un eventuale rilascio Beta 1 dopo tale data richiede una decisione esplicita del
 - Eseguire controlli locali mirati con le dipendenze esistenti; la CI canonica verifica installazione pulita e aggregato completo su Windows/Linux. Verificare tutti i test Karma, GraphQL/Codegen e build, oltre a confini lazy, regressione funzionale, browser e accessibilità; includere form, overlay, focus, temi, editor e viewer.
 - Aggiornare documentazione, dataset e demo dopo l'ultima regressione. La QA precedente rimane una baseline, non una certificazione della versione aggiornata.
 
+#### Piano operativo UP-01 aggiornato all’11 dicembre 2026
+
+Angular 22 è in supporto attivo fino a giugno 2027. Angular 21 è in LTS e Angular 20 ha terminato il supporto. Il riferimento Git prima delle correzioni npm è `8fb2dadb3c7461ea8a51dba5b17bed695c76826d`. Su quel commit MercurionWebNg usa Angular 20.3.35 e CLI/build 20.3.42. Il riferimento dopo le correzioni è `304ea438d1d14f123dc599862557b9f4d5ba8426`, con zero vulnerabilità nei tre lockfile e build locali delle quattro app superate. Su Windows passano le 211 suite Nest. In Karma passano 1.288 test su 1.289. Chrome 158 serializza come `flow-end` la regola `flex-end` di ActionFooterComponent, riprodotta anche con il CSS precedente. Il confronto con la migrazione deve tenere conto di questa asserzione e dei conflitti peer già presenti, tra cui Apollo Angular 10 con Angular 20. [Calendario del supporto](https://angular.dev/reference/releases)
+
+Le versioni seguenti sono pubblicate nel registro npm alla data indicata. Verificare nuovamente patch e advisory all’avvio del lavoro. Mantenere Node 22.24.0 con npm 10.9.9 durante entrambi i passaggi. Questa patch di Node soddisfa le tre major Angular del percorso. [Matrice Angular](https://angular.dev/reference/versions) · [Distribuzioni Node e npm inclusa](https://nodejs.org/dist/index.json)
+
+| Dipendenza | Passaggio a 21 | Passaggio a 22 |
+|---|---|---|
+| Framework e compiler-cli | 21.2.27 | 22.3.3 |
+| CLI, build e SSR della landing | 21.2.33 | 22.3.1 |
+| TypeScript frontend | 5.9.3 | 6.0.3 |
+| CDK e PrimeNG | 21.2.14 e 21.1.10 | 22.3.3 e 22.1.6 |
+| ngx-quill e angular-eslint | 30.1.3 e 21.4.0 | 31.0.1 e 22.8.0 |
+
+**Organizzazione del lavoro.** Assegnare le quattro aree in parallelo. Una sola persona o un solo agente integra le richieste di dipendenze nel rispettivo manifest e lockfile. Ogni gruppo di modifiche correlate ha un commit atomico sul branch con diff riesaminato e firma disabilitata.
+
+| Area | Responsabilità e prova di uscita |
+|---|---|
+| Toolchain e integrazione | Usare il runtime ponte verificato durante l’audit, applicare le migrazioni ufficiali una major per volta e validare il commit 21 prima di integrare la 22. Mantenere Zone.js nel bootstrap applicativo, nel secondo bootstrap `src/catalog/main.ts` e nel TestBed condiviso di `src/test-setup.ts`. Verificare i polyfill, il builder `@angular/build:karma` e la copertura Jasmine in ChromeHeadless. In v22 controllare anche la conservazione del backend HTTP XHR e della change detection dei componenti esistenti. |
+| Apollo e contratti GraphQL | Introdurre su Angular 20 la coppia `apollo-angular@14.2.0` e `@apollo/client@4.3.10`. I peer ammettono Angular 20, 21 e 22. Confrontare sulla stessa fixture i servizi `services/graphql`, la cache, i codici di `utils/application-error.util.ts` e il retry in `chemistry/editor-request-scheduler.service.ts`. Verificare header di versione, errori GraphQL e HTTP, paginazione, salvataggio e logout/cambio account. Eseguire Codegen e verificare lo schema Nest. [Peer dichiarati](https://registry.npmjs.org/apollo-angular/14.2.0) · [Migrazione Apollo Client 4](https://github.com/apollographql/apollo-client/blob/main/docs/source/migrating/apollo-client-4-migration.mdx) |
+| UI, editor e landing | In MercurionWebNg confrontare catalogo, tooltip, tab Help, SelectButton dell’editor molecolare, Quill di ticket e notebook negli stati abilitati, temi, focus e viewport rappresentativi. MercurionLandingFactory ha un lockfile autonomo, Angular 21 e Vitest. Eseguire il suo passaggio 21 → 22 con SSR allineato e la CLI locale già usata dal comando di build. Quando entrambe le CLI smettono di dipendere da `pacote`, rimuovere la patch condivisa e i pin correlati e ripetere l’audit. Verificare build, prerender delle pagine di errore, risorse relative dopo `__.mjs` e test Vitest esistenti. |
+| Backend, contratti e QA | Caratterizzare in parallelo gli scenari legacy con Nest 11 e Node 22. Nest e i pacchetti dei contratti conservano il proprio TypeScript 5.9.3 anche quando i frontend passano a 6.0.3. Verificare la versione risolta per ogni workspace e confrontare REST, GraphQL, socket e stato persistito. Preparare l’inventario UP-02 durante UP-01. Le prove con Node 26 iniziano dopo la convalida di Angular 22. |
+
+**Verifica a ogni checkpoint.** Annotare SHA, versioni realmente eseguite, esito di typecheck, compilazione dei template, lint, test, build e confronto browser con il riferimento post-audit. Eseguire i controlli dei contratti GraphQL, dei bundle e del caricamento lazy già presenti. Verificare i peer installati anche dove è configurato `legacy-peer-deps`. Ripetere l’audit sui tre alberi dalla root, da `MercurionData` e da `MercurionLandingFactory`, con `npm audit --include=dev --include=optional --include=peer --json`, e registrare `metadata.vulnerabilities.total = 0` per ciascuno. La root comprende Ng, Node e i contratti. Annotare separatamente il risultato della CI Windows/Linux quando disponibile.
+
 ### UP-02 — Node.js 26 mantenendo NestJS 11
 
 **Prerequisito: UP-01 completata e validata.** Per decisione dell’utente del 22 ottobre 2026, attendere la migrazione ad Angular 22 prima di installare Node.js 26; l’obiettivo precedente di fine ottobre è superato. Mantenere **NestJS 11**, aggiornandone patch/minor e integrazioni compatibili quando necessario; NestJS 12 resta fuori da questo intervento.
 
-**Sequenza concordata:** la [matrice ufficiale Angular](https://angular.dev/reference/versions) ammette Node 26 per Angular 22, ma non per Angular 20/21. Il Node 22.16.0 oggi fissato nel repository è inferiore al minimo 22.22.3 indicato per Angular 22.0: durante UP-01 adeguare la patch di Node 22 a una versione supportata dalle major attraversate. Completare e validare Angular 20 → 21 → 22 su tale runtime; soltanto dopo installare Node 26 ed eseguire UP-02. Anche le prove dedicate del backend su Node 26 sono rinviate a questa fase.
+La sequenza concordata prevede di completare Angular 20 → 21 → 22 su Node 22.24.0, già adottato per l’audit. Avviare le prove del backend e del workspace su Node 26 dopo la convalida di Angular 22. [Matrice ufficiale Angular](https://angular.dev/reference/versions)
 
-- Inventariare e allineare `engines.node`, `engines.npm`, `packageManager`, metadati del lockfile, workflow CI, immagini Docker di build/runtime, controlli di policy, script e istruzioni di sviluppo. Oggi root, frontend e backend fissano Node 22.16.0 e npm 10.9.2; scegliere versioni precise Node/npm e tipi `@types/node` durante la migrazione, dopo la verifica di compatibilità.
-- Verificare Nest 11 (baseline 11.2.7), Fastify e plugin, Mercurius/GraphQL, TypeORM/PostgreSQL, Redis, NATS e Socket.IO. Non dedurre compatibilità dal solo campo `engines` di Nest e non introdurre un aggiornamento major del framework per conseguenza.
+- Inventariare `engines.node`, `engines.npm`, `packageManager`, `@types/node`, lockfile, CI, immagini Docker e istruzioni di sviluppo. I manifest root, Ng e Nest fissano Node 22.24.0 e npm 10.9.9. Il runtime dell’immagine Nest ha un pin separato a 22.23.4.
+- Verificare Nest 11.2.9, Fastify e plugin, Mercurius/GraphQL, TypeORM/PostgreSQL, Redis, NATS e Socket.IO sul runtime scelto.
 - Verificare installazione e caricamento delle dipendenze native, in particolare `argon2` e `@css-inline/css-inline`, su Windows e Linux/container Alpine; includere gli script di installazione e i dati richiesti da `geoip-lite`.
 - Eseguire typecheck, lint, build, test Jest unit/E2E e gate contrattuali pertinenti, quindi prove runtime di avvio/arresto, autenticazione, GraphQL, realtime, accesso ai servizi e percorsi email/scientifici con dipendenze non di produzione. Certificare installazione pulita e aggregato completo nella CI canonica sull’esatto SHA finale.
 
 **Accettazione:** UP-01 è già completata e validata; dichiarazioni di engine, CI, container e runtime concordano sulle versioni validate; Nest resta nella major 11 e il frontend usa una combinazione ufficialmente supportata. Registrare evidenze e limiti delle verifiche Node 26 sull’intero workspace.
+
+#### Verifica del runtime prevista dopo UP-01
+
+Il candidato verificato l’11 dicembre 2026 è Node **26.15.0 LTS** con npm **11.21.3**. `@nestjs/core@11.2.9`, presente nella baseline di dicembre, dichiara `node >= 20`. I test runtime previsti sopra devono confermare la compatibilità delle integrazioni di Mercurion su Node 26, incluse le dipendenze native. Sul runtime ponte npm segnala che `geoip-lite@2.0.3` richiede Node 24 o superiore. Con Node 26 verificare il caricamento dei dati GeoIP e un lookup di prova. [Distribuzioni Node](https://nodejs.org/en/about/previous-releases) · [Manifest Nest 11.2.9](https://registry.npmjs.org/@nestjs/core/11.2.9)
+
+Allineare root, MercurionWebNg e MercurionWebNode nei campi `engines.node`, `engines.npm` e `packageManager`, poi rigenerare i metadati corrispondenti nel lockfile. La configurazione `save-exact=true` salva versioni esatte nelle dipendenze aggiunte da npm. I campi `engines` dichiarano separatamente le versioni di runtime previste. Allineare anche `.github/workflows/ci.yml`, i Dockerfile Ng e Node, il digest dell’immagine runtime Node, `scripts/check-container-builds.mjs` e la configurazione delle prove JWT Linux. Verificare i pin propri di MercurionData e MercurionLandingFactory con i loro lockfile indipendenti.
+
+Ripetere su Node 26 l’audit dei tre alberi, la build frontend, Karma/Jasmine e le prove Nest descritte sopra sui medesimi dati di test del checkpoint Angular 22 con Node 22. Registrare per ogni piattaforma le versioni effettive e lo SHA verificato.
 
 ## Criterio comune di completamento
 
