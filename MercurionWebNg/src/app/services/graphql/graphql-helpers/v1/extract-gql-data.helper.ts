@@ -1,4 +1,5 @@
 import { ApolloLike, graphQLErrorsOf } from '../v2/apollo-like.model'
+export type { ApolloLike } from '../v2/apollo-like.model'
 
 type GraphQLErrorLike = { message?: string }
 
