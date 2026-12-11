@@ -1,6 +1,7 @@
 import { ApplicationRef, Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, provideRouter, Router } from '@angular/router'
+import { filter, firstValueFrom } from 'rxjs'
 import { AppShellFacade } from './app-shell.facade'
 import { AuthRedirectService } from './auth-redirect.service'
 import { AuthStateStore } from './auth-state.store'
@@ -159,9 +160,11 @@ describe('AppShellFacade', () => {
       if (event instanceof NavigationEnd) destinations.push(event.urlAfterRedirects)
     })
 
+    const dashboard = firstValueFrom(router.events.pipe(filter(event =>
+      event instanceof NavigationEnd && event.urlAfterRedirects === '/dashboard')))
     await router.navigateByUrl('/')
     TestBed.flushEffects()
-    await TestBed.inject(ApplicationRef).whenStable()
+    await dashboard
 
     expect(router.url).toBe('/dashboard')
     expect(destinations).not.toContain('/welcome')
@@ -173,9 +176,11 @@ describe('AppShellFacade', () => {
     const router = TestBed.inject(Router)
     TestBed.inject(AppShellFacade)
 
+    const dashboard = firstValueFrom(router.events.pipe(filter(event =>
+      event instanceof NavigationEnd && event.urlAfterRedirects === '/dashboard')))
     await router.navigateByUrl('/welcome')
     TestBed.flushEffects()
-    await TestBed.inject(ApplicationRef).whenStable()
+    await dashboard
 
     expect(router.url).toBe('/dashboard')
   })
@@ -192,9 +197,11 @@ describe('AppShellFacade', () => {
 
     await router.navigateByUrl('/dashboard')
     TestBed.flushEffects()
+    const login = firstValueFrom(router.events.pipe(filter(event =>
+      event instanceof NavigationEnd && router.parseUrl(event.urlAfterRedirects).root.children['primary']?.segments[0]?.path === 'login')))
     authState.authenticated.set(false)
     TestBed.flushEffects()
-    await TestBed.inject(ApplicationRef).whenStable()
+    await login
 
     expect(facade.routePolicy().access).toBe('public')
     expect(router.parseUrl(router.url).root.children['primary'].segments[0].path).toBe('login')
