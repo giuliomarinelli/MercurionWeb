@@ -79,7 +79,7 @@ RUN npm run build && \
 FROM dependencies AS production-dependencies
 ENV NODE_ENV=production
 RUN rm -rf node_modules && \
-  npm ci --workspace mercurion_web_node --include-workspace-root=false --omit=dev --ignore-scripts && \
+  npm ci --workspace mercurion_web_node --include-workspace-root=false --omit=dev --legacy-peer-deps --ignore-scripts && \
   npm rebuild argon2 --omit=dev
 
 FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS runtime
