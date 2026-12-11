@@ -47,6 +47,24 @@ class ScannerCacheTests(unittest.TestCase):
 
 
 class ImageIdentityTests(unittest.TestCase):
+    def test_compiled_frontend_identity_accepts_angular_minifier_string_delimiters(self):
+        for delimiter in ('"', "'", '`'):
+            with self.subTest(delimiter=delimiter):
+                bundle = f'Object.freeze({{version:{delimiter}1.0.0{delimiter},revision:{delimiter}{REVISION}{delimiter}}})'
+                exporter.verify_frontend_identity(bundle, REVISION, '1.0.0')
+
+    def test_compiled_frontend_identity_requires_exact_adjacent_literal_values(self):
+        for bundle in (
+            f'{{version:`1.0.1`,revision:`{REVISION}`}}',
+            f'{{version:`1.0.0`,revision:`{"b" * 40}`}}',
+            f'{{version:`1x0x0`,revision:`{REVISION}`}}',
+            f'{{version:`1.0.0`}},{{revision:`{REVISION}`}}',
+            f'{{version:`1.0.0`,revision:`{REVISION}${{suffix}}`}}',
+            f'{{version:"1.0.0\',revision:`{REVISION}`}}',
+        ):
+            with self.subTest(bundle=bundle), self.assertRaisesRegex(ValueError, 'Compiled frontend identity'):
+                exporter.verify_frontend_identity(bundle, REVISION, '1.0.0')
+
     def image(self):
         return {'Os': 'linux', 'Architecture': 'amd64', 'Config': {
             'User': '10001:10001', 'ExposedPorts': {'8098/tcp': {}}, 'Cmd': ['node', 'dist/src/main.js'],

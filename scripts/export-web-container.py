@@ -67,6 +67,16 @@ def validate_identity(image, role, revision, version, target='production'):
     return expected
 
 
+def verify_frontend_identity(bundle, revision, version):
+    # Angular's minifier can emit quoted strings or plain template literals.
+    # Match the generated object's two exact values, including their closing delimiters.
+    pattern = (r"""\{\s*version\s*:\s*(?P<version_quote>["'`])""" + re.escape(version)
+               + r"""(?P=version_quote)\s*,\s*revision\s*:\s*(?P<revision_quote>["'`])"""
+               + re.escape(revision) + r'(?P=revision_quote)\s*\}')
+    if not re.search(pattern, bundle):
+        raise ValueError('Compiled frontend identity differs from labels')
+
+
 def runtime_audit(image_id, role, revision, version):
     restricted = ['docker', 'run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
                   '--security-opt', 'no-new-privileges:true', '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m']
@@ -107,9 +117,7 @@ console.log(JSON.stringify({identity,requiredModules:6,packageManagersAbsent:tru
                 raise ValueError('Frontend index did not become ready: ' + run('docker', 'logs', container))
             time.sleep(0.5)
         bundle = run('docker', 'exec', container, 'sh', '-c', 'grep -l ' + revision + ' /usr/share/nginx/html/*.js | xargs cat')
-        pattern = r'version:[\"\x27]' + re.escape(version) + r'[\"\x27],revision:[\"\x27]' + revision + r'[\"\x27]'
-        if not re.search(pattern, bundle):
-            raise ValueError('Compiled frontend identity differs from labels')
+        verify_frontend_identity(bundle, revision, version)
         return {'loopbackIndex': True, 'compiledRevision': revision, 'compiledVersion': version,
                 'hostPorts': False, 'browserAcceptance': False}
     finally:
